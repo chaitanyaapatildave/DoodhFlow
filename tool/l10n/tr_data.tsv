@@ -1,0 +1,489 @@
+/ L	/ लि.	/ ली.
+/ kg	/ किलो	/ किलो
+A delivery saved offline could not be synced: {error}	ऑफलाइन जतन केलेली डिलिव्हरी सिंक झाली नाही: {error}	ऑफ़लाइन सेव की गई डिलीवरी सिंक नहीं हो सकी: {error}
+Activate	सुरू करा	चालू करें
+Active Customer	सक्रिय ग्राहक	सक्रिय ग्राहक
+Actual Delivery Status	प्रत्यक्ष डिलिव्हरी स्थिती	वास्तविक डिलीवरी स्थिति
+Actual Milk Quantity (L)	प्रत्यक्ष दूध प्रमाण (लि.)	वास्तविक दूध मात्रा (ली.)
+Add	जोडा	जोड़ें
+Add Customer	ग्राहक जोडा	ग्राहक जोड़ें
+Add Customers	ग्राहक जोडा	ग्राहक जोड़ें
+Add Extra Order	जादा ऑर्डर जोडा	अतिरिक्त ऑर्डर जोड़ें
+Add Holiday	सुट्टी जोडा	छुट्टी जोड़ें
+Add Milkman	दूधवाला जोडा	दूधवाला जोड़ें
+Add Product	उत्पादन जोडा	उत्पाद जोड़ें
+All	सर्व	सभी
+All available records	सर्व उपलब्ध नोंदी	सभी उपलब्ध रिकॉर्ड
+All checks passed. You can generate the invoice.	सर्व तपासण्या पूर्ण. तुम्ही बिल तयार करू शकता.	सभी जाँच पास. आप बिल बना सकते हैं.
+Amount due	देय रक्कम	बकाया राशि
+Amount received	मिळालेली रक्कम	प्राप्त राशि
+An invoice already exists for this month. Showing stored invoice amounts.	या महिन्याचे बिल आधीच तयार आहे. जतन केलेली रक्कम दाखवत आहे.	इस महीने का बिल पहले से बना है. सहेजी गई राशि दिखा रहे हैं.
+Applies to new customers and new extra orders from today. Existing customers keep their own rate; change it on the customer's page.	आजपासून नवीन ग्राहक व नवीन जादा ऑर्डरला लागू. जुन्या ग्राहकांचा दर तसाच राहील; तो ग्राहकाच्या पानावर बदला.	आज से नए ग्राहकों और नए अतिरिक्त ऑर्डर पर लागू. पुराने ग्राहकों का दर वही रहेगा; उसे ग्राहक के पेज पर बदलें.
+Apply from tomorrow?	उद्यापासून लागू करायचे?	कल से लागू करें?
+Approve	मंजूर करा	स्वीकृत करें
+Approved	मंजूर	स्वीकृत
+Approved Holiday - No regular milk delivery.	मंजूर सुट्टी - नियमित दूध डिलिव्हरी नाही.	स्वीकृत छुट्टी - नियमित दूध डिलीवरी नहीं.
+Are you sure you want to logout?	तुम्हाला नक्की लॉगआउट करायचे आहे का?	क्या आप सच में लॉगआउट करना चाहते हैं?
+Area is too long	भाग खूप मोठा आहे	क्षेत्र बहुत लंबा है
+Area is too long.	भाग खूप मोठा आहे.	क्षेत्र बहुत लंबा है.
+Back	मागे	वापस
+Bank Transfer	बँक ट्रान्सफर	बैंक ट्रांसफ़र
+Bill Breakdown	बिलाचा तपशील	बिल का विवरण
+Billing & Payments	बिलिंग व पेमेंट	बिलिंग और भुगतान
+Billing Period	बिलिंग कालावधी	बिलिंग अवधि
+Billing Validation	बिल तपासणी	बिल जाँच
+Blocking Issues	अडथळा आणणाऱ्या समस्या	रुकावट वाली समस्याएँ
+Business Overview	व्यवसायाचा आढावा	व्यवसाय का सारांश
+Calculated Delivery Amount	मोजलेली डिलिव्हरी रक्कम	गणना की गई डिलीवरी राशि
+Calculated Monthly Bill	मोजलेले मासिक बिल	गणना किया गया मासिक बिल
+Cancel	रद्द करा	रद्द करें
+Cancel Holiday	सुट्टी रद्द करा	छुट्टी रद्द करें
+Cancel Holiday?	सुट्टी रद्द करायची?	छुट्टी रद्द करें?
+Cancel Order	ऑर्डर रद्द करा	ऑर्डर रद्द करें
+Cancel Order?	ऑर्डर रद्द करायची?	ऑर्डर रद्द करें?
+Cancel holiday from {start} to {end}?	{start} ते {end} सुट्टी रद्द करायची?	{start} से {end} तक की छुट्टी रद्द करें?
+Cancelled	रद्द	रद्द
+Cash	रोख	नकद
+Change / Undo	बदला / रद्द करा	बदलें / वापस लें
+Change quantity - {name}	प्रमाण बदला - {name}	मात्रा बदलें - {name}
+Change rate	दर बदला	दर बदलें
+Check your internet connection.	इंटरनेट कनेक्शन तपासा.	इंटरनेट कनेक्शन जाँचें.
+Cheque	चेक	चेक
+Choose	निवडा	चुनें
+Choose how to register customers.	ग्राहक कसे नोंदवायचे ते निवडा.	ग्राहक कैसे जोड़ने हैं, चुनें.
+Close	बंद करा	बंद करें
+Complete Order?	ऑर्डर पूर्ण करायची?	ऑर्डर पूरा करें?
+Completed	पूर्ण	पूरा
+Completed Extra Orders	पूर्ण जादा ऑर्डर	पूरे अतिरिक्त ऑर्डर
+Completed Order Value - All Time	पूर्ण ऑर्डरची एकूण किंमत	पूरे ऑर्डर का कुल मूल्य
+Completion available on delivery date.	डिलिव्हरीच्या दिवशी पूर्ण करता येईल.	डिलीवरी के दिन पूरा कर सकते हैं.
+Confirm	पुष्टी करा	पुष्टि करें
+Confirm Customer Import	ग्राहक आयात निश्चित करा	ग्राहक आयात की पुष्टि करें
+Confirm that the product was delivered.	उत्पादन पोहोचवले याची पुष्टी करा.	पुष्टि करें कि उत्पाद पहुँचा दिया गया.
+Correction Reason	दुरुस्तीचे कारण	सुधार का कारण
+Correction Review	दुरुस्ती तपासणी	सुधार की जाँच
+Could not create the PDF bill.	PDF बिल तयार करता आले नाही.	PDF बिल नहीं बन सका.
+Current plan: {litres} L/day	सध्याचा प्लॅन: {litres} लि./दिवस	मौजूदा प्लान: {litres} ली./दिन
+Customer	ग्राहक	ग्राहक
+Customer Requests	ग्राहक विनंत्या	ग्राहक अनुरोध
+Customer added successfully.	ग्राहक यशस्वीरीत्या जोडला.	ग्राहक सफलतापूर्वक जोड़ा गया.
+Customer updated successfully!	ग्राहक माहिती अद्ययावत झाली!	ग्राहक की जानकारी अपडेट हो गई!
+Customers	ग्राहक	ग्राहक
+DESIGNED & DEVELOPED BY	डिझाइन व विकास	डिज़ाइन और विकास
+Daily Delivery	दैनिक डिलिव्हरी	दैनिक डिलीवरी
+Database unavailable. Check your connection.	डेटाबेस उपलब्ध नाही. कनेक्शन तपासा.	डेटाबेस उपलब्ध नहीं. कनेक्शन जाँचें.
+Days delivered	डिलिव्हरीचे दिवस	डिलीवरी के दिन
+Deactivate	बंद करा	बंद करें
+Decline	नाकारा	अस्वीकार करें
+Decline request	विनंती नाकारा	अनुरोध अस्वीकार करें
+Declined	नाकारली	अस्वीकृत
+Deliver Now	आता पोहोचवा	अभी पहुँचाएँ
+Delivered	पोहोचवले	पहुँचाया
+Delivered Days	डिलिव्हरीचे दिवस	डिलीवरी के दिन
+Delivered Milk Quantity	पोहोचवलेले दूध	पहुँचाया गया दूध
+Delivered quantity	पोहोचवलेले प्रमाण	पहुँचाई गई मात्रा
+Delivery Calendar	डिलिव्हरी दिनदर्शिका	डिलीवरी कैलेंडर
+Delivery Date	डिलिव्हरी तारीख	डिलीवरी तारीख
+Delivery Overview	डिलिव्हरी आढावा	डिलीवरी सारांश
+Delivery Record Summary	डिलिव्हरी नोंदींचा सारांश	डिलीवरी रिकॉर्ड सारांश
+Delivery Records	डिलिव्हरी नोंदी	डिलीवरी रिकॉर्ड
+Delivery Staff	डिलिव्हरी कर्मचारी	डिलीवरी स्टाफ़
+Delivery blocked - Approved Holiday	डिलिव्हरी बंद - मंजूर सुट्टी	डिलीवरी रुकी - स्वीकृत छुट्टी
+Delivery successfully undone	डिलिव्हरी रद्द केली	डिलीवरी वापस ली गई
+Delivery undone for {name}.	{name} यांची डिलिव्हरी रद्द केली.	{name} की डिलीवरी वापस ली गई.
+Delivery updated successfully	डिलिव्हरी अद्ययावत झाली	डिलीवरी अपडेट हो गई
+Done	झाले	हो गया
+DoodhFlow	DoodhFlow	DoodhFlow
+Download Excel Template	Excel नमुना डाउनलोड करा	Excel टेम्पलेट डाउनलोड करें
+Due	बाकी	बकाया
+Edit	बदला	बदलें
+Edit Customer	ग्राहक माहिती बदला	ग्राहक की जानकारी बदलें
+Edit Milkman	दूधवाल्याची माहिती बदला	दूधवाले की जानकारी बदलें
+Email address	ईमेल पत्ता	ईमेल पता
+English	English	English
+Enter 0 to undo this delivery	ही डिलिव्हरी रद्द करण्यासाठी 0 टाका	यह डिलीवरी वापस लेने के लिए 0 डालें
+Enter 0.001 to 100 litres.	0.001 ते 100 लिटर टाका.	0.001 से 100 लीटर डालें.
+Enter a quantity between 0.001 and 100.	0.001 ते 100 दरम्यान प्रमाण टाका.	0.001 से 100 के बीच मात्रा डालें.
+Enter a valid 10-digit number.	योग्य 10 अंकी नंबर टाका.	सही 10 अंकों का नंबर डालें.
+Enter a valid address.	योग्य पत्ता टाका.	सही पता डालें.
+Enter a valid amount	योग्य रक्कम टाका	सही राशि डालें
+Enter a valid amount, e.g. 450 or 450.50	योग्य रक्कम टाका, उदा. 450 किंवा 450.50	सही राशि डालें, जैसे 450 या 450.50
+Enter a valid name	योग्य नाव टाका	सही नाम डालें
+Enter a valid name.	योग्य नाव टाका.	सही नाम डालें.
+Enter a valid positive amount.	योग्य रक्कम टाका.	सही राशि डालें.
+Enter actual delivered quantity. The historical rate cannot be edited.	प्रत्यक्ष पोहोचवलेले प्रमाण टाका. जुना दर बदलता येत नाही.	वास्तव में पहुँचाई गई मात्रा डालें. पुराना दर नहीं बदल सकते.
+Enter at least 5 characters.	किमान 5 अक्षरे टाका.	कम से कम 5 अक्षर डालें.
+Enter valid address	योग्य पत्ता टाका	सही पता डालें
+Enter valid mobile number	योग्य मोबाईल नंबर टाका	सही मोबाइल नंबर डालें
+Enter valid order details.	ऑर्डरची योग्य माहिती टाका.	ऑर्डर की सही जानकारी डालें.
+Enter valid quantity	योग्य प्रमाण टाका	सही मात्रा डालें
+Enter your email	तुमचा ईमेल टाका	अपना ईमेल डालें
+Enter your password	तुमचा पासवर्ड टाका	अपना पासवर्ड डालें
+Estimated Daily Amount	अंदाजे दैनिक रक्कम	अनुमानित दैनिक राशि
+Estimated bill so far	आतापर्यंतचे अंदाजे बिल	अब तक का अनुमानित बिल
+Estimates use the current milk plan.	अंदाज सध्याच्या दूध प्लॅनवर आधारित आहे.	अनुमान मौजूदा दूध प्लान पर आधारित है.
+Excel Bulk Import	Excel मधून एकत्र आयात	Excel से एक साथ आयात
+Excel template saved successfully!	Excel नमुना जतन झाला!	Excel टेम्पलेट सेव हो गया!
+Expected Days	अपेक्षित दिवस	अपेक्षित दिन
+Explain the missing record...	गहाळ नोंदीचे कारण लिहा...	छूटे रिकॉर्ड का कारण लिखें...
+Extra Orders	जादा ऑर्डर	अतिरिक्त ऑर्डर
+Extra Quantity	जादा प्रमाण	अतिरिक्त मात्रा
+Extra litres	जादा लिटर	अतिरिक्त लीटर
+Extra milk	जादा दूध	अतिरिक्त दूध
+Extra order saved successfully.	जादा ऑर्डर जतन झाली.	अतिरिक्त ऑर्डर सेव हो गया.
+Extra orders	जादा ऑर्डर	अतिरिक्त ऑर्डर
+Final bill is issued after the month ends.	अंतिम बिल महिना संपल्यावर मिळेल.	अंतिम बिल महीना खत्म होने के बाद मिलेगा.
+Finalized Invoices	अंतिम बिले	अंतिम बिल
+Financial Overview	आर्थिक आढावा	वित्तीय सारांश
+Firebase Login Successful	Firebase लॉगिन यशस्वी	Firebase लॉगिन सफल
+Firestore Connection Successful	Firestore कनेक्शन यशस्वी	Firestore कनेक्शन सफल
+From tomorrow	उद्यापासून	कल से
+Generate	तयार करा	बनाएँ
+Generate Invoice	बिल तयार करा	बिल बनाएँ
+Generate Invoice?	बिल तयार करायचे?	बिल बनाएँ?
+Generating locks this month's deliveries and extra orders. The invoice cannot be edited afterwards.	बिल तयार केल्यावर या महिन्याच्या डिलिव्हरी व जादा ऑर्डर बंद होतील. नंतर बिल बदलता येणार नाही.	बिल बनाने के बाद इस महीने की डिलीवरी और अतिरिक्त ऑर्डर लॉक हो जाएँगे. बाद में बिल नहीं बदल सकते.
+Generating...	तयार होत आहे...	बन रहा है...
+Grow your business	तुमचा व्यवसाय वाढवा	अपना व्यवसाय बढ़ाएँ
+Hi, {name}	नमस्कार, {name}	नमस्ते, {name}
+Hide password	पासवर्ड लपवा	पासवर्ड छिपाएँ
+Hindi	हिंदी	हिंदी
+Historical Settings	जुनी सेटिंग्ज	पुरानी सेटिंग्स
+Holiday	सुट्टी	छुट्टी
+Holiday Days	सुट्टीचे दिवस	छुट्टी के दिन
+Holiday Summary	सुट्टीचा सारांश	छुट्टी का सारांश
+Holiday cancelled successfully.	सुट्टी रद्द झाली.	छुट्टी रद्द हो गई.
+Holiday days	सुट्टीचे दिवस	छुट्टी के दिन
+Import	आयात करा	आयात करें
+Import Report	आयात अहवाल	आयात रिपोर्ट
+Importing Customers...	ग्राहक आयात होत आहेत...	ग्राहक आयात हो रहे हैं...
+Inactive Customer	निष्क्रिय ग्राहक	निष्क्रिय ग्राहक
+Inactive customer	निष्क्रिय ग्राहक	निष्क्रिय ग्राहक
+Incorrect email or password.	ईमेल किंवा पासवर्ड चुकीचा आहे.	ईमेल या पासवर्ड गलत है.
+Invoice Generation Blocked	बिल तयार करता येत नाही	बिल नहीं बन सकता
+Invoice Status	बिलाची स्थिती	बिल की स्थिति
+Invoice not generated. Open the monthly bill to view charges.	बिल तयार झालेले नाही. रक्कम पाहण्यासाठी मासिक बिल उघडा.	बिल नहीं बना. राशि देखने के लिए मासिक बिल खोलें.
+Issues Requiring Review	तपासणी आवश्यक असलेल्या समस्या	जाँच वाली समस्याएँ
+L	लि.	ली.
+Language	भाषा	भाषा
+Loading your business data...	तुमच्या व्यवसायाची माहिती येत आहे...	आपके व्यवसाय की जानकारी आ रही है...
+Logging out...	लॉगआउट होत आहे...	लॉगआउट हो रहा है...
+Logout	लॉगआउट	लॉगआउट
+Manage Delivery	डिलिव्हरी व्यवस्थापन	डिलीवरी प्रबंधन
+Manage Extra Orders	जादा ऑर्डर व्यवस्थापन	अतिरिक्त ऑर्डर प्रबंधन
+Manage Holidays	सुट्ट्या व्यवस्थापन	छुट्टियाँ प्रबंधन
+Manage delivery	डिलिव्हरी व्यवस्थापन	डिलीवरी प्रबंधन
+Manage subscription status	सदस्यत्व स्थिती व्यवस्थापन	सदस्यता स्थिति प्रबंधन
+Manual Registration	हाताने नोंदणी	मैन्युअल पंजीकरण
+Marathi	मराठी	मराठी
+Mark Completed	पूर्ण म्हणून नोंदवा	पूरा दर्ज करें
+Mark Delivered	पोहोचवले नोंदवा	पहुँचाया दर्ज करें
+Mark as delivered	पोहोचवले नोंदवा	पहुँचाया दर्ज करें
+Mark seen	पाहिले	देख लिया
+Marked delivered for {name}.	{name} यांना पोहोचवले नोंदवले.	{name} को पहुँचाया दर्ज हुआ.
+Maximum 300 characters.	जास्तीत जास्त 300 अक्षरे.	अधिकतम 300 अक्षर.
+Message	संदेश	संदेश
+Milk ({qty})	दूध ({qty})	दूध ({qty})
+Milk Type	दुधाचा प्रकार	दूध का प्रकार
+Milk received	मिळालेले दूध	मिला दूध
+Milkman	दूधवाला	दूधवाला
+Missed	चुकलेले	छूटा
+Missed Days	चुकलेले दिवस	छूटे दिन
+Missed Records	चुकलेल्या नोंदी	छूटे रिकॉर्ड
+Missing Days	गहाळ दिवस	छूटे दिन
+Missing Delivery Dates	गहाळ डिलिव्हरी तारखा	छूटी डिलीवरी तारीखें
+Missing Delivery Record	गहाळ डिलिव्हरी नोंद	छूटा डिलीवरी रिकॉर्ड
+Mobile (optional)	मोबाईल (ऐच्छिक)	मोबाइल (वैकल्पिक)
+Monthly Bill	मासिक बिल	मासिक बिल
+Monthly Billing	मासिक बिलिंग	मासिक बिलिंग
+Monthly Summary	मासिक सारांश	मासिक सारांश
+Monthly billing summary	मासिक बिलिंग सारांश	मासिक बिलिंग सारांश
+My Bills	माझी बिले	मेरे बिल
+My Milk Account	माझे दूध खाते	मेरा दूध खाता
+My Requests	माझ्या विनंत्या	मेरे अनुरोध
+NOT FINALIZED	अंतिम नाही	अंतिम नहीं
+NOT GENERATED	तयार नाही	नहीं बना
+Name	नाव	नाम
+New Request	नवीन विनंती	नया अनुरोध
+No	नाही	नहीं
+No bills yet.	अजून बिल नाही.	अभी कोई बिल नहीं.
+No customers are assigned to you yet.	तुम्हाला अजून ग्राहक दिलेले नाहीत.	आपको अभी कोई ग्राहक नहीं दिया गया.
+No customers found	ग्राहक सापडले नाहीत	कोई ग्राहक नहीं मिला
+No customers found.	ग्राहक सापडले नाहीत.	कोई ग्राहक नहीं मिला.
+No dashboard data available.	डॅशबोर्डसाठी माहिती उपलब्ध नाही.	डैशबोर्ड के लिए जानकारी नहीं है.
+No delivery record for this date.	या तारखेची डिलिव्हरी नोंद नाही.	इस तारीख का डिलीवरी रिकॉर्ड नहीं.
+No delivery staff yet.	अजून डिलिव्हरी कर्मचारी नाहीत.	अभी कोई डिलीवरी स्टाफ़ नहीं.
+No holidays found.	सुट्ट्या सापडल्या नाहीत.	कोई छुट्टी नहीं मिली.
+No orders found.	ऑर्डर सापडल्या नाहीत.	कोई ऑर्डर नहीं मिला.
+No payments recorded yet.	अजून पेमेंट नोंदवलेले नाही.	अभी कोई भुगतान दर्ज नहीं.
+No pending requests.	प्रलंबित विनंत्या नाहीत.	कोई बाकी अनुरोध नहीं.
+No products yet.	अजून उत्पादने नाहीत.	अभी कोई उत्पाद नहीं.
+No requests yet.\nAsk to pause delivery, order extra milk or send a message to the dairy.	अजून विनंत्या नाहीत.\nडिलिव्हरी थांबवा, जादा दूध मागवा किंवा डेअरीला संदेश पाठवा.	अभी कोई अनुरोध नहीं.\nडिलीवरी रोकें, अतिरिक्त दूध मँगाएँ या डेयरी को संदेश भेजें.
+No scheduled customers found	नियोजित ग्राहक सापडले नाहीत	कोई तय ग्राहक नहीं मिला
+No supported products available.	योग्य उत्पादने उपलब्ध नाहीत.	कोई समर्थित उत्पाद उपलब्ध नहीं.
+No validation result available.	तपासणीचा निकाल उपलब्ध नाही.	जाँच का परिणाम उपलब्ध नहीं.
+Not Finalized	अंतिम नाही	अंतिम नहीं
+Not Generated	तयार नाही	नहीं बना
+Not allowed. Ask the owner to check your account.	परवानगी नाही. मालकाला तुमचे खाते तपासायला सांगा.	अनुमति नहीं. मालिक से अपना खाता जाँचने को कहें.
+Not allowed. Make sure the latest Firestore rules are deployed.	परवानगी नाही. नवीन Firestore नियम प्रकाशित केले आहेत का ते तपासा.	अनुमति नहीं. जाँचें कि नए Firestore नियम प्रकाशित हैं.
+Note (optional)	टीप (ऐच्छिक)	नोट (वैकल्पिक)
+Nothing in this list.	या यादीत काही नाही.	इस सूची में कुछ नहीं.
+Offline - you can keep marking deliveries.	ऑफलाइन - तुम्ही डिलिव्हरी नोंदवत राहू शकता.	ऑफ़लाइन - आप डिलीवरी दर्ज करते रह सकते हैं.
+On holiday	सुट्टीवर	छुट्टी पर
+Only completed orders are included in billing.	फक्त पूर्ण ऑर्डर बिलात येतात.	बिल में केवल पूरे ऑर्डर जुड़ते हैं.
+Only delivered milk and completed extra orders are charged. This is a preview until you validate and generate the invoice. Unclassified days must be resolved first.	फक्त पोहोचवलेले दूध व पूर्ण जादा ऑर्डरचे पैसे लागतात. बिल तपासून तयार करेपर्यंत हा अंदाज आहे. आधी अवर्गीकृत दिवस सोडवा.	केवल पहुँचाए गए दूध और पूरे अतिरिक्त ऑर्डर का पैसा लगता है. बिल जाँच कर बनाने तक यह अनुमान है. पहले बिना वर्गीकरण वाले दिन सुलझाएँ.
+Order Summary	ऑर्डर सारांश	ऑर्डर सारांश
+Other	इतर	अन्य
+Outstanding Amount	बाकी रक्कम	बकाया राशि
+Owner	मालक	मालिक
+Owner Dashboard	मालक डॅशबोर्ड	मालिक डैशबोर्ड
+PAID	भरले	भुगतान हुआ
+PARTIAL	अंशतः	आंशिक
+PARTLY PAID	अंशतः भरले	आंशिक भुगतान
+PASS	पास	पास
+PDF Bill	PDF बिल	PDF बिल
+POWERED BY	सौजन्य	संचालित
+Paid	भरले	भुगतान
+Paid Amount	भरलेली रक्कम	भुगतान राशि
+Paid Customers	पैसे भरलेले ग्राहक	भुगतान किए ग्राहक
+Partial	अंशतः	आंशिक
+Password	पासवर्ड	पासवर्ड
+Pause / holiday	थांबवा / सुट्टी	रोकें / छुट्टी
+Pay the owner by cash or bank transfer.	मालकाला रोख किंवा बँक ट्रान्सफरने पैसे द्या.	मालिक को नकद या बैंक ट्रांसफ़र से भुगतान करें.
+Payment History	पेमेंट इतिहास	भुगतान इतिहास
+Payment Pending	पेमेंट बाकी	भुगतान बाकी
+Payment Status	पेमेंट स्थिती	भुगतान स्थिति
+Payment method	पेमेंट पद्धत	भुगतान का तरीका
+Payment recorded.	पेमेंट नोंदवले.	भुगतान दर्ज हुआ.
+Payments	पेमेंट	भुगतान
+Pending	प्रलंबित	बाकी
+Pending Deliveries	बाकी डिलिव्हरी	बाकी डिलीवरी
+Pending Extra Orders	बाकी जादा ऑर्डर	बाकी अतिरिक्त ऑर्डर
+Pending Records	बाकी नोंदी	बाकी रिकॉर्ड
+Per kg	प्रति किलो	प्रति किलो
+Per litre	प्रति लिटर	प्रति लीटर
+Please enter a valid email address.	कृपया योग्य ईमेल पत्ता टाका.	कृपया सही ईमेल पता डालें.
+Please enter your email and password.	कृपया ईमेल व पासवर्ड टाका.	कृपया ईमेल और पासवर्ड डालें.
+Powered by TechMitraCraft	TechMitraCraft द्वारे	TechMitraCraft द्वारा
+Preferred Language	पसंतीची भाषा	पसंदीदा भाषा
+Product	उत्पादन	उत्पाद
+Products & Rates	उत्पादने व दर	उत्पाद और दर
+Protected by Firebase Authentication	Firebase Authentication द्वारे सुरक्षित	Firebase Authentication से सुरक्षित
+REVIEW	तपासा	जाँचें
+Rate	दर	दर
+Rate from today	आजपासून दर	आज से दर
+Reactivate	पुन्हा सुरू करा	फिर से चालू करें
+Ready to Invoice	बिलासाठी तयार	बिल के लिए तैयार
+Reason (Optional)	कारण (ऐच्छिक)	कारण (वैकल्पिक)
+Reason (optional)	कारण (ऐच्छिक)	कारण (वैकल्पिक)
+Record Payment	पेमेंट नोंदवा	भुगतान दर्ज करें
+Refresh	रिफ्रेश	रिफ़्रेश
+Refresh calendar	दिनदर्शिका रिफ्रेश करा	कैलेंडर रिफ़्रेश करें
+Refresh customers	ग्राहक रिफ्रेश करा	ग्राहक रिफ़्रेश करें
+Refresh dashboard	डॅशबोर्ड रिफ्रेश करा	डैशबोर्ड रिफ़्रेश करें
+Refresh deliveries	डिलिव्हरी रिफ्रेश करा	डिलीवरी रिफ़्रेश करें
+Refresh failed. Showing previously loaded data.	रिफ्रेश झाले नाही. आधीची माहिती दाखवत आहे.	रिफ़्रेश नहीं हुआ. पहले की जानकारी दिखा रहे हैं.
+Register an individual customer.	एक ग्राहक नोंदवा.	एक ग्राहक जोड़ें.
+Regular Milk Amount	नियमित दुधाची रक्कम	नियमित दूध की राशि
+Regular Plan: {litres} L/day	नियमित प्लॅन: {litres} लि./दिवस	नियमित प्लान: {litres} ली./दिन
+Remaining	बाकी	बाकी
+Rename	नाव बदला	नाम बदलें
+Rename Product	उत्पादनाचे नाव बदला	उत्पाद का नाम बदलें
+Resolve Missing Delivery	गहाळ डिलिव्हरी सोडवा	छूटी डिलीवरी सुलझाएँ
+Resolve every blocking issue above to enable invoice generation.	बिल तयार करण्यासाठी वरील सर्व समस्या सोडवा.	बिल बनाने के लिए ऊपर की सभी समस्याएँ सुलझाएँ.
+Retry	पुन्हा प्रयत्न करा	फिर से कोशिश करें
+Retry Verification	पुन्हा तपासा	फिर से जाँचें
+Review Correction	दुरुस्ती तपासा	सुधार जाँचें
+Review all issues before accepting this amount.	ही रक्कम स्वीकारण्यापूर्वी सर्व समस्या तपासा.	यह राशि मानने से पहले सभी समस्याएँ जाँचें.
+Review only. No delivery records will be saved until secure correction saving is enabled.	फक्त तपासणी. सुरक्षित दुरुस्ती सुरू होईपर्यंत डिलिव्हरी नोंद जतन होणार नाही.	केवल जाँच. सुरक्षित सुधार चालू होने तक डिलीवरी रिकॉर्ड सेव नहीं होगा.
+Review these dates against actual delivery records. Missing records must not automatically be charged.	या तारखा प्रत्यक्ष डिलिव्हरी नोंदींशी जुळवा. गहाळ नोंदींचे पैसे आपोआप लावू नका.	इन तारीखों को असली डिलीवरी रिकॉर्ड से मिलाएँ. छूटे रिकॉर्ड का पैसा अपने आप न लगाएँ.
+Review validation passed. This correction has not been saved.	तपासणी पूर्ण. ही दुरुस्ती जतन झालेली नाही.	जाँच पास. यह सुधार सेव नहीं हुआ है.
+Run Security Test	सुरक्षा चाचणी चालवा	सुरक्षा जाँच चलाएँ
+Save	जतन करा	सेव करें
+Save Correction	दुरुस्ती जतन करा	सुधार सेव करें
+Save Customer	ग्राहक जतन करा	ग्राहक सेव करें
+Save Extra Order	जादा ऑर्डर जतन करा	अतिरिक्त ऑर्डर सेव करें
+Save Holiday	सुट्टी जतन करा	छुट्टी सेव करें
+Save Payment	पेमेंट जतन करा	भुगतान सेव करें
+Saved on phone - will sync when online.	फोनवर जतन केले - इंटरनेट आल्यावर सिंक होईल.	फ़ोन पर सेव हुआ - इंटरनेट आने पर सिंक होगा.
+Saved on phone, waiting to sync	फोनवर जतन, सिंकची वाट	फ़ोन पर सेव, सिंक बाकी
+Saved. New milk settings start tomorrow.	जतन केले. नवीन दूध सेटिंग्ज उद्यापासून.	सेव हुआ. नई दूध सेटिंग्स कल से.
+Saving Holiday...	सुट्टी जतन होत आहे...	छुट्टी सेव हो रही है...
+Saving Order...	ऑर्डर जतन होत आहे...	ऑर्डर सेव हो रहा है...
+Saving...	जतन होत आहे...	सेव हो रहा है...
+Search customer...	ग्राहक शोधा...	ग्राहक खोजें...
+Search customers...	ग्राहक शोधा...	ग्राहक खोजें...
+Search name, mobile or area	नाव, मोबाईल किंवा भाग शोधा	नाम, मोबाइल या क्षेत्र खोजें
+Security Test Results	सुरक्षा चाचणी निकाल	सुरक्षा जाँच परिणाम
+Select Excel File	Excel फाईल निवडा	Excel फ़ाइल चुनें
+Select Product	उत्पादन निवडा	उत्पाद चुनें
+Select milk type and delivery staff.	दुधाचा प्रकार व डिलिव्हरी कर्मचारी निवडा.	दूध का प्रकार और डिलीवरी स्टाफ़ चुनें.
+Send Request	विनंती पाठवा	अनुरोध भेजें
+Share PDF Bill	PDF बिल पाठवा	PDF बिल भेजें
+Show password	पासवर्ड दाखवा	पासवर्ड दिखाएँ
+Sign In	साइन इन	साइन इन
+Sign in to your DoodhFlow account.	तुमच्या DoodhFlow खात्यात साइन इन करा.	अपने DoodhFlow खाते में साइन इन करें.
+Smart Milk. Simple Management.	स्मार्ट दूध. सोपे व्यवस्थापन.	स्मार्ट दूध. आसान प्रबंधन.
+Some delivery or extra order records are still pending.	काही डिलिव्हरी किंवा जादा ऑर्डर नोंदी अजून बाकी आहेत.	कुछ डिलीवरी या अतिरिक्त ऑर्डर रिकॉर्ड अभी बाकी हैं.
+Something went wrong.	काहीतरी चुकले.	कुछ गड़बड़ हुई.
+Something went wrong. Please try again.	काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.	कुछ गड़बड़ हुई. कृपया फिर से कोशिश करें.
+Supported format: .xlsx\nMaximum 500 records	फॉरमॅट: .xlsx\nजास्तीत जास्त 500 नोंदी	फ़ॉर्मेट: .xlsx\nअधिकतम 500 रिकॉर्ड
+TechMitraCraft	TechMitraCraft	TechMitraCraft
+Testing...	तपासत आहे...	जाँच हो रही है...
+They will no longer be able to sign in or be assigned new customers.	त्यांना साइन इन करता येणार नाही आणि नवीन ग्राहक देता येणार नाहीत.	वे साइन इन नहीं कर पाएँगे और उन्हें नए ग्राहक नहीं दिए जा सकेंगे.
+This month's records are being reviewed by the owner.	या महिन्याच्या नोंदी मालक तपासत आहेत.	इस महीने के रिकॉर्ड मालिक जाँच रहे हैं.
+This order will not be included in billing.	ही ऑर्डर बिलात येणार नाही.	यह ऑर्डर बिल में नहीं जुड़ेगा.
+To deliver	पोहोचवायचे	पहुँचाना है
+Today's Deliveries	आजच्या डिलिव्हरी	आज की डिलीवरी
+Today's milk is already delivered at the current rate and quantity. Save the new milk settings now and start using them from tomorrow?	आजचे दूध सध्याच्या दराने व प्रमाणाने आधीच पोहोचवले आहे. नवीन सेटिंग्ज आता जतन करून उद्यापासून वापरायच्या?	आज का दूध मौजूदा दर और मात्रा से पहुँच चुका है. नई सेटिंग्स अभी सेव करके कल से लागू करें?
+Too many attempts. Please try again later.	खूप प्रयत्न झाले. थोड्या वेळाने प्रयत्न करा.	बहुत ज़्यादा कोशिशें. थोड़ी देर बाद कोशिश करें.
+Total	एकूण	कुल
+Total Calendar Days	एकूण दिवस	कुल दिन
+Total Customers	एकूण ग्राहक	कुल ग्राहक
+Total Finalized Billing	एकूण अंतिम बिलिंग	कुल अंतिम बिलिंग
+Total Invoice Amount	बिलाची एकूण रक्कम	बिल की कुल राशि
+Total Invoices	एकूण बिले	कुल बिल
+Total Milk	एकूण दूध	कुल दूध
+Total Milk Delivered	एकूण पोहोचवलेले दूध	कुल पहुँचाया गया दूध
+Travel, vacation, etc.	प्रवास, सुट्टी इ.	यात्रा, छुट्टी आदि
+Try Again	पुन्हा प्रयत्न करा	फिर से कोशिश करें
+UNKNOWN	अज्ञात	अज्ञात
+UNPAID	बाकी	बकाया
+Unable to cancel holiday.	सुट्टी रद्द करता आली नाही.	छुट्टी रद्द नहीं हो सकी.
+Unable to complete customer import.	ग्राहक आयात पूर्ण झाली नाही.	ग्राहक आयात पूरा नहीं हुआ.
+Unable to generate invoice. Please try again.	बिल तयार झाले नाही. पुन्हा प्रयत्न करा.	बिल नहीं बना. फिर से कोशिश करें.
+Unable to load customers. Please try again.	ग्राहक लोड झाले नाहीत. पुन्हा प्रयत्न करा.	ग्राहक लोड नहीं हुए. फिर से कोशिश करें.
+Unable to load dashboard. Please try again.	डॅशबोर्ड लोड झाला नाही. पुन्हा प्रयत्न करा.	डैशबोर्ड लोड नहीं हुआ. फिर से कोशिश करें.
+Unable to load delivery calendar.	डिलिव्हरी दिनदर्शिका लोड झाली नाही.	डिलीवरी कैलेंडर लोड नहीं हुआ.
+Unable to load delivery records.	डिलिव्हरी नोंदी लोड झाल्या नाहीत.	डिलीवरी रिकॉर्ड लोड नहीं हुए.
+Unable to load extra orders.	जादा ऑर्डर लोड झाल्या नाहीत.	अतिरिक्त ऑर्डर लोड नहीं हुए.
+Unable to load historical settings. Please retry.	जुनी सेटिंग्ज लोड झाली नाहीत. पुन्हा प्रयत्न करा.	पुरानी सेटिंग्स लोड नहीं हुईं. फिर से कोशिश करें.
+Unable to load holidays.	सुट्ट्या लोड झाल्या नाहीत.	छुट्टियाँ लोड नहीं हुईं.
+Unable to load monthly bill.	मासिक बिल लोड झाले नाही.	मासिक बिल लोड नहीं हुआ.
+Unable to load monthly billing.	मासिक बिलिंग लोड झाले नाही.	मासिक बिलिंग लोड नहीं हुई.
+Unable to load options.	पर्याय लोड झाले नाहीत.	विकल्प लोड नहीं हुए.
+Unable to load products or delivery staff.	उत्पादने किंवा डिलिव्हरी कर्मचारी लोड झाले नाहीत.	उत्पाद या डिलीवरी स्टाफ़ लोड नहीं हुए.
+Unable to load products.	उत्पादने लोड झाली नाहीत.	उत्पाद लोड नहीं हुए.
+Unable to load today's route. Connect to the internet once so the route can be saved on this phone.	आजचा मार्ग लोड झाला नाही. मार्ग या फोनवर जतन होण्यासाठी एकदा इंटरनेटशी जोडा.	आज का रूट लोड नहीं हुआ. रूट इस फ़ोन पर सेव होने के लिए एक बार इंटरनेट से जुड़ें.
+Unable to load your account.	तुमचे खाते लोड झाले नाही.	आपका खाता लोड नहीं हुआ.
+Unable to logout. Try again.	लॉगआउट झाले नाही. पुन्हा प्रयत्न करा.	लॉगआउट नहीं हुआ. फिर से कोशिश करें.
+Unable to record payment. Please try again.	पेमेंट नोंदवता आले नाही. पुन्हा प्रयत्न करा.	भुगतान दर्ज नहीं हुआ. फिर से कोशिश करें.
+Unable to restore session. Please sign in again.	सत्र पुन्हा सुरू झाले नाही. कृपया पुन्हा साइन इन करा.	सत्र फिर से शुरू नहीं हुआ. कृपया फिर से साइन इन करें.
+Unable to review delivery correction.	डिलिव्हरी दुरुस्ती तपासता आली नाही.	डिलीवरी सुधार की जाँच नहीं हो सकी.
+Unable to save customer. Check permissions and internet.	ग्राहक जतन झाला नाही. परवानगी व इंटरनेट तपासा.	ग्राहक सेव नहीं हुआ. अनुमति और इंटरनेट जाँचें.
+Unable to save delivery.	डिलिव्हरी जतन झाली नाही.	डिलीवरी सेव नहीं हुई.
+Unable to save extra order.	जादा ऑर्डर जतन झाली नाही.	अतिरिक्त ऑर्डर सेव नहीं हुआ.
+Unable to save holiday.	सुट्टी जतन झाली नाही.	छुट्टी सेव नहीं हुई.
+Unable to save. Please try again.	जतन झाले नाही. पुन्हा प्रयत्न करा.	सेव नहीं हुआ. फिर से कोशिश करें.
+Unable to sign in. Please try again.	साइन इन झाले नाही. पुन्हा प्रयत्न करा.	साइन इन नहीं हुआ. फिर से कोशिश करें.
+Unable to update customer. Check permissions and internet.	ग्राहक अद्ययावत झाला नाही. परवानगी व इंटरनेट तपासा.	ग्राहक अपडेट नहीं हुआ. अनुमति और इंटरनेट जाँचें.
+Unable to update delivery	डिलिव्हरी अद्ययावत झाली नाही	डिलीवरी अपडेट नहीं हुई
+Unable to update order.	ऑर्डर अद्ययावत झाली नाही.	ऑर्डर अपडेट नहीं हुआ.
+Unable to validate monthly bill.	मासिक बिल तपासता आले नाही.	मासिक बिल की जाँच नहीं हो सकी.
+Unclassified Calendar Days	अवर्गीकृत दिवस	बिना वर्गीकरण वाले दिन
+Undo Delivery	डिलिव्हरी रद्द करा	डिलीवरी वापस लें
+Undone	रद्द केले	वापस लिया
+Unfinalized bill previews are not included.	अंतिम न केलेले बिल अंदाज यात नाहीत.	बिना अंतिम किए बिल अनुमान इसमें नहीं हैं.
+Unpaid	बाकी	बकाया
+Update	अद्ययावत करा	अपडेट करें
+Update Customer	ग्राहक अद्ययावत करा	ग्राहक अपडेट करें
+Updated to {qty} for {name}.	{name} यांच्यासाठी {qty} केले.	{name} के लिए {qty} किया गया.
+Updating...	अद्ययावत होत आहे...	अपडेट हो रहा है...
+Upload Customer Excel	ग्राहक Excel अपलोड करा	ग्राहक Excel अपलोड करें
+Upload Excel	Excel अपलोड करा	Excel अपलोड करें
+Upload multiple customers from an Excel file.	Excel फाईलमधून अनेक ग्राहक अपलोड करा.	Excel फ़ाइल से कई ग्राहक अपलोड करें.
+Validate & Generate Invoice	तपासा व बिल तयार करा	जाँचें और बिल बनाएँ
+Validated Subtotal	तपासलेली उप-एकूण रक्कम	जाँचा गया उप-योग
+Validating...	तपासत आहे...	जाँच हो रही है...
+Validation Report	तपासणी अहवाल	जाँच रिपोर्ट
+Validation failed.	तपासणी अयशस्वी.	जाँच विफल.
+Verified Historical Rate (Rs/L)	तपासलेला जुना दर (रु./लि.)	जाँचा गया पुराना दर (रु./ली.)
+Verified historical settings	तपासलेली जुनी सेटिंग्ज	जाँची गई पुरानी सेटिंग्स
+Verified history unavailable.	तपासलेला इतिहास उपलब्ध नाही.	जाँचा गया इतिहास उपलब्ध नहीं.
+Verifying historical settings...	जुनी सेटिंग्ज तपासत आहे...	पुरानी सेटिंग्स जाँच रहे हैं...
+Verifying your session...	तुमचे सत्र तपासत आहे...	आपका सत्र जाँच रहे हैं...
+View Monthly Bill	मासिक बिल पाहा	मासिक बिल देखें
+View Monthly Calendar	मासिक दिनदर्शिका पाहा	मासिक कैलेंडर देखें
+Waiting	वाट पाहत आहे	इंतज़ार में
+Welcome back!	पुन्हा स्वागत!	फिर से स्वागत है!
+Welcome, {name}	स्वागत, {name}	स्वागत है, {name}
+Yes, Cancel	हो, रद्द करा	हाँ, रद्द करें
+You do not have permission to access this account.	तुम्हाला हे खाते उघडण्याची परवानगी नाही.	आपको यह खाता खोलने की अनुमति नहीं है.
+Your account access is not configured.	तुमच्या खात्याचा प्रवेश सेट केलेला नाही.	आपके खाते की पहुँच सेट नहीं है.
+Your account has been disabled.	तुमचे खाते बंद केले आहे.	आपका खाता बंद कर दिया गया है.
+e.g. Buffalo Milk, Paneer	उदा. म्हशीचे दूध, पनीर	जैसे भैंस का दूध, पनीर
+e.g. cheque number or who paid	उदा. चेक नंबर किंवा कोणी भरले	जैसे चेक नंबर या किसने भुगतान किया
+{count} waiting to sync. Go online before midnight.	{count} सिंकच्या प्रतीक्षेत. मध्यरात्रीपूर्वी इंटरनेटशी जोडा.	{count} सिंक बाकी. आधी रात से पहले इंटरनेट से जुड़ें.
+{done} of {total} delivered	{total} पैकी {done} पोहोचवले	{total} में से {done} पहुँचाए
+Milk Bill	दूध बिल	दूध बिल
+Bill to	ग्राहक	ग्राहक
+Milk delivered	पोहोचवलेले दूध	पहुँचाया गया दूध
+Regular milk	नियमित दूध	नियमित दूध
+Balance due	बाकी रक्कम	बकाया राशि
+Payments received	मिळालेले पेमेंट	प्राप्त भुगतान
+Thank you! Please pay by cash, bank transfer or cheque.	धन्यवाद! कृपया रोख, बँक ट्रान्सफर किंवा चेकने पैसे द्या.	धन्यवाद! कृपया नकद, बैंक ट्रांसफ़र या चेक से भुगतान करें.
+Phone: {phone}	फोन: {phone}	फ़ोन: {phone}
+Invoice {number}	बिल {number}	बिल {number}
+Period: {period}	कालावधी: {period}	अवधि: {period}
+Status: {status}	स्थिती: {status}	स्थिति: {status}
+Date	तारीख	तारीख
+Method	पद्धत	तरीका
+Amount	रक्कम	राशि
+Address	पत्ता	पता
+Billed	बिल केलेली रक्कम	बिल की गई राशि
+Bills for this month	या महिन्याची बिले	इस महीने के बिल
+Bills for this month are made after it ends.	या महिन्याची बिले महिना संपल्यावर तयार होतात.	इस महीने के बिल महीना खत्म होने के बाद बनते हैं.
+Business Settings	व्यवसाय सेटिंग्ज	व्यवसाय सेटिंग्स
+Business name	व्यवसायाचे नाव	व्यवसाय का नाम
+Create Dairy	डेअरी तयार करा	डेयरी बनाएँ
+Create your dairy account. You will be its owner and can add milk types, delivery staff and customers.	तुमचे डेअरी खाते तयार करा. तुम्ही त्याचे मालक असाल आणि दुधाचे प्रकार, डिलिव्हरी कर्मचारी व ग्राहक जोडू शकाल.	अपना डेयरी खाता बनाएँ. आप इसके मालिक होंगे और दूध के प्रकार, डिलीवरी स्टाफ़ और ग्राहक जोड़ सकेंगे.
+Creating...	तयार होत आहे...	बन रहा है...
+Customers with dues (all months)	बाकी असलेले ग्राहक (सर्व महिने)	बकाया वाले ग्राहक (सभी महीने)
+Delivery Routes	डिलिव्हरी मार्ग	डिलीवरी रूट
+Delivery days	डिलिव्हरीचे दिवस	डिलीवरी के दिन
+Delivery value	डिलिव्हरीची किंमत	डिलीवरी का मूल्य
+Hold and drag a customer to change the delivery order.	डिलिव्हरीचा क्रम बदलण्यासाठी ग्राहकाला दाबून ओढा.	डिलीवरी का क्रम बदलने के लिए ग्राहक को दबाकर खींचें.
+Messages	संदेश	संदेश
+Milk by area	भागानुसार दूध	क्षेत्र के अनुसार दूध
+New dairy? Create an account	नवीन डेअरी? खाते तयार करा	नई डेयरी? खाता बनाएँ
+No deliveries this month.	या महिन्यात डिलिव्हरी नाही.	इस महीने कोई डिलीवरी नहीं.
+No dues. Everyone has paid.	काहीही बाकी नाही. सर्वांनी पैसे भरले.	कोई बकाया नहीं. सबने भुगतान कर दिया.
+No messages yet.	अजून संदेश नाहीत.	अभी कोई संदेश नहीं.
+Note printed on bills	बिलावर छापली जाणारी टीप	बिल पर छपने वाला नोट
+Password must be at least 8 characters.	पासवर्ड किमान 8 अक्षरांचा हवा.	पासवर्ड कम से कम 8 अक्षर का हो.
+Payment of {amount} received. Thank you!	{amount} पेमेंट मिळाले. धन्यवाद!	{amount} का भुगतान मिला. धन्यवाद!
+Payments received this month	या महिन्यात मिळालेले पेमेंट	इस महीने मिले भुगतान
+Phone	फोन	फ़ोन
+Reports	अहवाल	रिपोर्ट
+Route order saved.	मार्गाचा क्रम जतन केला.	रूट का क्रम सेव हुआ.
+Save Order	क्रम जतन करा	क्रम सेव करें
+Settings saved.	सेटिंग्ज जतन केल्या.	सेटिंग्स सेव हुईं.
+Start a new dairy	नवीन डेअरी सुरू करा	नई डेयरी शुरू करें
+This email already has an account. Sign in instead.	या ईमेलचे खाते आधीच आहे. साइन इन करा.	इस ईमेल का खाता पहले से है. साइन इन करें.
+Unable to create the dairy. Please try again.	डेअरी तयार झाली नाही. पुन्हा प्रयत्न करा.	डेयरी नहीं बनी. फिर से कोशिश करें.
+Unable to load messages.	संदेश लोड झाले नाहीत.	संदेश लोड नहीं हुए.
+Unable to load report.	अहवाल लोड झाला नाही.	रिपोर्ट लोड नहीं हुई.
+Unable to load routes.	मार्ग लोड झाले नाहीत.	रूट लोड नहीं हुए.
+Unable to load settings.	सेटिंग्ज लोड झाल्या नाहीत.	सेटिंग्स लोड नहीं हुईं.
+Your bill for {period} is ready: {amount}.	तुमचे {period} चे बिल तयार आहे: {amount}.	आपका {period} का बिल तैयार है: {amount}.
+Your name	तुमचे नाव	आपका नाम
+Your request was approved: {summary}	तुमची विनंती मंजूर झाली: {summary}	आपका अनुरोध स्वीकृत हुआ: {summary}
+Your request was declined: {summary}	तुमची विनंती नाकारली: {summary}	आपका अनुरोध अस्वीकृत हुआ: {summary}
+Your request was declined: {summary}. Note: {note}	तुमची विनंती नाकारली: {summary}. टीप: {note}	आपका अनुरोध अस्वीकृत हुआ: {summary}. नोट: {note}
+e.g. Bank details or thank-you message	उदा. बँक तपशील किंवा धन्यवाद संदेश	जैसे बैंक विवरण या धन्यवाद संदेश
+{count} customers	{count} ग्राहक	{count} ग्राहक
+{month} so far	{month} आतापर्यंत	{month} अब तक
+Business name must be 2 to 80 characters.	व्यवसायाचे नाव 2 ते 80 अक्षरांचे हवे.	व्यवसाय का नाम 2 से 80 अक्षर का हो.
+Address is too long.	पत्ता खूप मोठा आहे.	पता बहुत लंबा है.
+Bill note is too long.	बिल टीप खूप मोठी आहे.	बिल नोट बहुत लंबा है.
+January	जानेवारी	जनवरी
+February	फेब्रुवारी	फ़रवरी
+March	मार्च	मार्च
+April	एप्रिल	अप्रैल
+May	मे	मई
+June	जून	जून
+July	जुलै	जुलाई
+August	ऑगस्ट	अगस्त
+September	सप्टेंबर	सितंबर
+October	ऑक्टोबर	अक्टूबर
+November	नोव्हेंबर	नवंबर
+December	डिसेंबर	दिसंबर

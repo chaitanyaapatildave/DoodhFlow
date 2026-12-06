@@ -1,0 +1,5 @@
+# Copy to key.properties (never share or commit it) and fill in.
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=doodhflow
+storeFile=C:/Users/YOU/doodhflow-release.jks

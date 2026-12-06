@@ -1,0 +1,179 @@
+﻿
+=== customers ===
+{
+  "path": "businesses/demo_business_001/customers/customer_001",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "active",
+    "name": "Rahul Patil",
+    "phone": null,
+    "address": "Demo address 1",
+    "area": "Demo Area 1",
+    "dailyQuantityMl": 1000,
+    "productId": "cow",
+    "ratePaise": 6000,
+    "milkmanId": "milkman_1",
+    "deliveryStartDate": "2026-11-01",
+    "language": "en"
+  }
+}
+
+=== milkmen ===
+{
+  "path": "businesses/demo_business_001/milkmen/milkman_1",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "active",
+    "name": "Demo Milkman 1",
+    "routeId": "route_1"
+  }
+}
+
+=== holidays ===
+{
+  "path": "businesses/demo_business_001/holidays/customer_005_nov10",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "approved",
+    "customerId": "customer_005",
+    "startDate": "2026-11-10",
+    "endDate": "2026-11-11"
+  }
+}
+
+=== extraOrders ===
+{
+  "path": "businesses/demo_business_001/extraOrders/customer_003_nov15",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "completed",
+    "customerId": "customer_003",
+    "productId": "paneer",
+    "quantityGrams": 500,
+    "ratePaise": 32000,
+    "totalPaise": 16000,
+    "deliveryDate": "2026-11-15"
+  }
+}
+
+=== invoices ===
+{
+  "path": "businesses/demo_business_001/invoices/customer_001_2026-11",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "finalized",
+    "customerId": "customer_001",
+    "invoiceNumber": "DEMO-202611-1",
+    "period": "2026-11",
+    "deliveredQuantityMl": 30000,
+    "regularPaise": 180000,
+    "extraPaise": 0,
+    "totalPaise": 180000,
+    "paidPaise": 90000,
+    "outstandingPaise": 90000,
+    "paymentStatus": "partial"
+  }
+}
+
+=== payments ===
+{
+  "path": "businesses/demo_business_001/payments/customer_001_2026-11_payment",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "verified",
+    "customerId": "customer_001",
+    "invoiceId": "customer_001_2026-11",
+    "amountPaise": 90000,
+    "method": "demo_manual",
+    "reference": "DEMO-1",
+    "simulated": true
+  }
+}
+
+=== products ===
+{
+  "path": "businesses/demo_business_001/products/cow",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "active",
+    "name": "Cow Milk",
+    "unit": "litre",
+    "ratePaise": 6000
+  }
+}
+
+=== rates ===
+{
+  "path": "businesses/demo_business_001/rates/cow_20261101",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "active",
+    "productId": "cow",
+    "ratePaise": 6000,
+    "effectiveDate": "2026-11-01"
+  }
+}
+
+=== notifications ===
+{
+  "path": "businesses/demo_business_001/notifications/customer_001_bill",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "unread",
+    "customerId": "customer_001",
+    "eventType": "invoice_generated",
+    "invoiceId": "customer_001_2026-11",
+    "simulated": true
+  }
+}
+
+=== routes ===
+{
+  "path": "businesses/demo_business_001/routes/route_1",
+  "data": {
+    "businessId": "demo_business_001",
+    "isDemo": true,
+    "createdAt": "2026-11-30T18:30:00.000Z",
+    "updatedAt": "2026-11-30T18:30:00.000Z",
+    "createdBy": "demo_seed",
+    "status": "active",
+    "name": "Demo Area 1",
+    "milkmanId": "milkman_1"
+  }
+}

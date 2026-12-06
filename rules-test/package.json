@@ -1,0 +1,12 @@
+{
+  "name": "doodhflow-rules-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-doodhflow \"node --test --test-concurrency=1 billing.rules.test.mjs roles.rules.test.mjs catalog.rules.test.mjs customer-rate.rules.test.mjs requests.rules.test.mjs platform.rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "firebase": "^10.14.1"
+  }
+}

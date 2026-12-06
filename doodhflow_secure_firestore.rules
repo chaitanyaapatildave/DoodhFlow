@@ -1,0 +1,1634 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // 1. AUTHENTICATION AND ROLE VERIFICATION
+    // ==========================================
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Every login has a members/{authUid} index document that points to
+    // its users/{userId} record. For milkmen and customers the userId is
+    // the same as their milkmen/{id} or customers/{id} document id.
+    // Written only by demo-database/link-users.cjs (Admin SDK).
+
+    function memberOf(businessId) {
+      return get(
+        /databases/$(database)/documents/businesses/$(businessId)/members/$(request.auth.uid)
+      ).data;
+    }
+
+    // The signed-in user's own milkman / customer id.
+    function myId(businessId) {
+      return memberOf(businessId).userId;
+    }
+
+    function linkedUser(businessId, role) {
+      let member = memberOf(businessId);
+
+      let user = get(
+        /databases/$(database)/documents/businesses/$(businessId)/users/$(member.userId)
+      ).data;
+
+      return member.businessId == businessId
+        && member.role == role
+        && member.status == "active"
+        && user.businessId == businessId
+        && user.authUid == request.auth.uid
+        && user.authLinked == true
+        && user.status == "active"
+        && user.role == role;
+    }
+
+    function isOwner(businessId) {
+      return signedIn() && linkedUser(businessId, "owner");
+    }
+
+    function isMilkman(businessId) {
+      return signedIn() && linkedUser(businessId, "milkman");
+    }
+
+    function isCustomer(businessId) {
+      return signedIn() && linkedUser(businessId, "customer");
+    }
+
+    function isMember(businessId) {
+      return isOwner(businessId)
+        || isMilkman(businessId)
+        || isCustomer(businessId);
+    }
+
+    // Customer record belongs to the signed-in customer.
+    function isSelfCustomer(businessId, customerId) {
+      return isCustomer(businessId)
+        && customerId == myId(businessId);
+    }
+
+    function assignedCustomer(businessId, customerId) {
+      return isMilkman(businessId)
+        && get(
+          /databases/$(database)/documents/businesses/$(businessId)/customers/$(customerId)
+        ).data.milkmanId == myId(businessId);
+    }
+
+    // ==========================================
+    // 2. CUSTOMER VALIDATION
+    // ==========================================
+
+    function validCustomerDetails(businessId) {
+      let d = request.resource.data;
+
+      return d.name is string
+        && d.name.size() >= 2
+        && d.name.size() <= 100
+
+        && d.address is string
+        && d.address.size() > 0
+        && d.address.size() <= 500
+
+        && d.area is string
+        && d.area.size() <= 100
+
+        && d.productId is string
+        && d.productId.matches('^[A-Za-z0-9_-]+$')
+
+        && d.milkmanId is string
+        && d.milkmanId.matches('^[A-Za-z0-9_-]+$')
+
+        && d.dailyQuantityMl is int
+        && d.dailyQuantityMl > 0
+        && d.dailyQuantityMl <= 100000
+
+        && d.ratePaise is int
+        && d.ratePaise > 0
+        && d.ratePaise <= 100000
+
+        && d.status in ['active', 'inactive']
+
+        && d.language in ['en', 'mr', 'hi']
+
+        && exists(
+          /databases/$(database)/documents/businesses/$(businessId)/products/$(d.productId)
+        )
+
+        && exists(
+          /databases/$(database)/documents/businesses/$(businessId)/milkmen/$(d.milkmanId)
+        );
+    }
+
+    function twoDigits(n) {
+      return (n < 10 ? '0' : '') + string(n);
+    }
+
+    function todayIST() {
+      let t = request.time + duration.value(330, 'm');
+      return string(t.year()) + '-' + twoDigits(t.month())
+        + '-' + twoDigits(t.day());
+    }
+
+    function tomorrowIST() {
+      let t = request.time + duration.value(330 + 1440, 'm');
+      return string(t.year()) + '-' + twoDigits(t.month())
+        + '-' + twoDigits(t.day());
+    }
+
+    // Current billing month in IST, e.g. "2026-12".
+    function thisMonthIST() {
+      let t = request.time + duration.value(330, 'm');
+      return string(t.year()) + '-' + twoDigits(t.month());
+    }
+
+
+    // NEW CUSTOMER
+
+    function validNewCustomer(businessId) {
+      let d = request.resource.data;
+
+      let fields = [
+        'name',
+        'phone',
+        'address',
+        'area',
+        'productId',
+        'milkmanId',
+        'status',
+        'language',
+        'deliveryStartDate',
+        'dailyQuantityMl',
+        'ratePaise',
+        'businessId',
+        'createdAt'
+      ];
+
+      return d.keys().hasAll(fields)
+        && d.keys().hasOnly(fields)
+
+        && validCustomerDetails(businessId)
+
+        && d.phone is string
+        && d.phone.matches('^[6-9][0-9]{9}$')
+
+        && d.businessId == businessId
+        && d.status == 'active'
+
+        && d.deliveryStartDate is string
+        && d.deliveryStartDate.matches(
+          '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        )
+
+        && d.createdAt == request.time;
+    }
+
+    // CUSTOMER UPDATE
+
+    function validCustomerUpdate(businessId) {
+      let d = request.resource.data;
+
+      let changed =
+        d.diff(resource.data).affectedKeys();
+
+      return changed.hasOnly([
+          'name',
+          'phone',
+          'address',
+          'area',
+          'productId',
+          'milkmanId',
+          'language',
+          'status',
+          'dailyQuantityMl',
+          'ratePaise',
+          'updatedAt'
+        ])
+
+        && validCustomerDetails(businessId)
+
+        && (
+          !changed.hasAny(['phone'])
+          || (
+            d.phone is string
+            && d.phone.matches('^[6-9][0-9]{9}$')
+          )
+        )
+
+        && d.updatedAt == request.time;
+    }
+
+    // ==========================================
+    // 3. BUSINESS COLLECTION
+    // ==========================================
+
+    // ==========================================
+    // SIGN-UP: a new login creates its own dairy
+    // ==========================================
+
+    // Which dairy a login belongs to. Each login reads only its own.
+    match /userBusinesses/{authUid} {
+
+      allow get: if signedIn() && request.auth.uid == authUid;
+
+      // Only while creating a dairy this login owns, and only once.
+      allow create: if signedIn()
+        && request.auth.uid == authUid
+        && request.resource.data.keys().hasOnly(['businessId'])
+        && request.resource.data.businessId is string
+        && getAfter(
+          /databases/$(database)/documents/businesses/$(request.resource.data.businessId)
+        ).data.ownerUid == request.auth.uid
+        && !exists(
+          /databases/$(database)/documents/businesses/$(request.resource.data.businessId)
+        );
+
+      allow update, delete: if false;
+    }
+
+    function newOwnerOf(businessId) {
+      return signedIn()
+        && !exists(/databases/$(database)/documents/userBusinesses/$(request.auth.uid))
+        && getAfter(
+          /databases/$(database)/documents/businesses/$(businessId)
+        ).data.ownerUid == request.auth.uid
+        && !exists(/databases/$(database)/documents/businesses/$(businessId))
+        && getAfter(
+          /databases/$(database)/documents/userBusinesses/$(request.auth.uid)
+        ).data.businessId == businessId;
+    }
+
+    match /businesses/{businessId} {
+
+      allow get: if isMember(businessId);
+
+      // New dairy, created together with its owner login records.
+      allow create: if newOwnerOf(businessId)
+        && request.resource.data.keys().hasOnly([
+          'businessName', 'phone', 'address', 'billNote', 'currency',
+          'timezone', 'ownerUid', 'createdAt'
+        ])
+        && request.resource.data.businessName is string
+        && request.resource.data.businessName.size() >= 2
+        && request.resource.data.businessName.size() <= 80
+        && request.resource.data.phone.matches('^[0-9]{10}$')
+        && request.resource.data.createdAt == request.time;
+
+      // Owner edits the business profile shown on bills.
+      allow update: if isOwner(businessId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['businessName', 'phone', 'address', 'billNote', 'updatedAt'])
+        && request.resource.data.businessName is string
+        && request.resource.data.businessName.size() >= 2
+        && request.resource.data.businessName.size() <= 80
+        && request.resource.data.get('phone', '') is string
+        && request.resource.data.get('phone', '').matches('^([0-9]{10})?$')
+        && request.resource.data.get('address', '') is string
+        && request.resource.data.get('address', '').size() <= 200
+        && request.resource.data.get('billNote', '') is string
+        && request.resource.data.get('billNote', '').size() <= 200
+        && request.resource.data.updatedAt == request.time;
+
+      // ========================================
+      // 4a. MEMBER INDEX (authUid -> userId, role)
+      //     Each login may read only its own entry.
+      //     Written only with the Admin SDK.
+      // ========================================
+
+      match /members/{authUid} {
+
+        allow get: if signedIn()
+          && request.auth.uid == authUid;
+
+        // Owner entry of a brand-new dairy (sign-up).
+        allow create: if request.auth.uid == authUid
+          && newOwnerOf(businessId)
+          && request.resource.data.keys().hasOnly(
+            ['businessId', 'userId', 'role', 'status'])
+          && request.resource.data.businessId == businessId
+          && request.resource.data.userId == authUid
+          && request.resource.data.role == 'owner'
+          && request.resource.data.status == 'active';
+      }
+
+      // ========================================
+      // 4. USERS
+      // ========================================
+
+      match /users/{userId} {
+
+        allow read: if isOwner(businessId)
+
+          || (
+            isMilkman(businessId)
+            && userId == myId(businessId)
+          )
+
+          || (
+            isSelfCustomer(businessId, userId)
+          );
+
+        // Owner record of a brand-new dairy (sign-up).
+        allow create: if userId == request.auth.uid
+          && newOwnerOf(businessId)
+          && request.resource.data.keys().hasOnly([
+            'businessId', 'authUid', 'name', 'phone', 'role', 'status',
+            'authLinked', 'isDemo', 'createdAt'
+          ])
+          && request.resource.data.businessId == businessId
+          && request.resource.data.authUid == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 80
+          && request.resource.data.role == 'owner'
+          && request.resource.data.status == 'active'
+          && request.resource.data.authLinked == true
+          && request.resource.data.isDemo == false
+          && request.resource.data.createdAt == request.time;
+
+        // Owner adds a milkman: an unlinked login record created in the
+        // same write as milkmen/{userId}. Linking to a Firebase Auth
+        // account is done only by link-users.cjs (Admin SDK).
+        function validNewStaffUser() {
+          let d = request.resource.data;
+
+          let fields = [
+            'businessId',
+            'isDemo',
+            'role',
+            'name',
+            'status',
+            'authLinked',
+            'createdAt'
+          ];
+
+          return d.keys().hasAll(fields)
+            && d.keys().hasOnly(fields)
+            && d.businessId == businessId
+            && d.isDemo == true
+            && d.role == 'milkman'
+            && d.name is string
+            && d.status == 'active'
+            && d.authLinked == false
+            && d.createdAt == request.time
+            && !exists(
+              /databases/$(database)/documents/businesses/$(businessId)/milkmen/$(userId)
+            )
+            && existsAfter(
+              /databases/$(database)/documents/businesses/$(businessId)/milkmen/$(userId)
+            );
+        }
+
+        // Owner renames or (de)activates a milkman's login record.
+        // Login links (authUid / authLinked) can never change here.
+        function validStaffUserUpdate() {
+          let d = request.resource.data;
+
+          return resource.data.role == 'milkman'
+            && d.diff(resource.data).affectedKeys().hasOnly([
+              'name',
+              'status',
+              'updatedAt'
+            ])
+            && (!('name' in d) || d.name is string)
+            && d.status in ['active', 'inactive']
+            && d.updatedAt == request.time;
+        }
+
+        allow create: if isOwner(businessId)
+          && validNewStaffUser();
+
+        allow update: if isOwner(businessId)
+          && validStaffUserUpdate();
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 5. CUSTOMERS
+      // ========================================
+
+      match /customers/{customerId} {
+
+        allow read: if isOwner(businessId)
+
+          || (
+            isMilkman(businessId)
+            && resource.data.milkmanId == myId(businessId)
+          )
+
+          || (
+            isSelfCustomer(businessId, customerId)
+          );
+
+        allow create: if isOwner(businessId)
+          && validNewCustomer(businessId)
+          && freshHistory(request.resource.data,
+            registrationDate(request.resource.data), 'customer_registration');
+
+        allow update: if isOwner(businessId)
+          && validCustomerUpdate(businessId)
+          && validSettingsUpdate();
+
+        allow delete: if false;
+        // CUSTOMER RATE HISTORY: immutable, coupled to parent write.
+        function registrationDate(customer) {
+          return customer.deliveryStartDate > todayIST()
+            ? customer.deliveryStartDate : todayIST();
+        }
+
+        function settingsChanged(before, after) {
+          return after.diff(before).affectedKeys().hasAny([
+            'productId', 'milkmanId', 'dailyQuantityMl', 'ratePaise'
+          ]);
+        }
+
+        function matchingHistory(h, customer, day, source) {
+          let fields = ['businessId', 'customerId', 'productId',
+            'milkmanId', 'dailyQuantityMl', 'ratePaise',
+            'effectiveDate', 'source', 'isDemo', 'createdAt'];
+          return h.keys().hasAll(fields) && h.keys().hasOnly(fields)
+            && h.businessId == businessId && h.customerId == customerId
+            && h.productId == customer.productId
+            && h.milkmanId == customer.milkmanId
+            && h.dailyQuantityMl is int && h.dailyQuantityMl == customer.dailyQuantityMl
+            && h.ratePaise is int && h.ratePaise == customer.ratePaise
+            && h.effectiveDate == day && h.source == source
+            && h.isDemo == true && h.createdAt == request.time;
+        }
+
+        function freshHistory(customer, day, source) {
+          let p = /databases/$(database)/documents/businesses/$(businessId)/customers/$(customerId)/rateHistory/$(day);
+          return !exists(p) && existsAfter(p)
+            && matchingHistory(getAfter(p).data, customer, day, source);
+        }
+
+        function noDeliveryOrInvoice(day) {
+          let deliveryId = customerId + '_' + day;
+          let invoiceId = customerId + '_' + day[0:7];
+          return !existsAfter(/databases/$(database)/documents/businesses/$(businessId)/deliveries/$(deliveryId))
+            && !existsAfter(/databases/$(database)/documents/businesses/$(businessId)/invoices/$(invoiceId));
+        }
+
+        // Today's delivery is already recorded (at the old settings).
+        function deliveredToday() {
+          return exists(/databases/$(database)/documents/businesses/$(businessId)/deliveries/$(customerId + '_' + todayIST()));
+        }
+
+        // Settings take effect today, or - once today's delivery is
+        // recorded - from tomorrow, so today keeps the old rate.
+        function validSettingsUpdate() {
+          let d = request.resource.data;
+          let day = todayIST();
+          let next = tomorrowIST();
+          return !settingsChanged(resource.data, d)
+            || (d.deliveryStartDate <= day
+              && noDeliveryOrInvoice(day)
+              && freshHistory(d, day, 'customer_settings_update'))
+            || (d.deliveryStartDate <= day
+              && deliveredToday()
+              && noDeliveryOrInvoice(next)
+              && freshHistory(d, next, 'customer_settings_update'));
+        }
+
+        match /rateHistory/{historyId} {
+          allow read: if isOwner(businessId);
+
+          function validHistoryCreate() {
+            let p = /databases/$(database)/documents/businesses/$(businessId)/customers/$(customerId);
+            let customer = getAfter(p).data;
+            let d = request.resource.data;
+            return existsAfter(p)
+              && (( !exists(p)
+                && historyId == registrationDate(customer)
+                && customer.createdAt == request.time
+                && matchingHistory(d, customer, historyId, 'customer_registration'))
+              || (exists(p)
+                && (historyId == todayIST()
+                  || (historyId == tomorrowIST() && deliveredToday()))
+                && customer.deliveryStartDate <= todayIST()
+                && customer.updatedAt == request.time
+                && settingsChanged(get(p).data, customer)
+                && noDeliveryOrInvoice(historyId)
+                && matchingHistory(d, customer, historyId, 'customer_settings_update')));
+          }
+
+          allow create: if isOwner(businessId) && validHistoryCreate();
+          allow update, delete: if false;
+        }
+      }
+
+      // ========================================
+      // 6. MILKMEN
+      // ========================================
+
+      match /milkmen/{milkmanId} {
+
+        allow read: if isOwner(businessId)
+
+          || (
+            isMilkman(businessId)
+            && milkmanId == myId(businessId)
+          );
+
+        function validStaffName(name) {
+          return name is string
+            && name.trim().size() >= 2
+            && name.size() <= 60;
+        }
+
+        function validStaffPhone(phone) {
+          return phone is string
+            && (phone == '' || phone.matches('^[6-9][0-9]{9}$'));
+        }
+
+        function validNewMilkman() {
+          let d = request.resource.data;
+
+          let user = getAfter(
+            /databases/$(database)/documents/businesses/$(businessId)/users/$(milkmanId)
+          ).data;
+
+          let fields = [
+            'businessId',
+            'name',
+            'phone',
+            'status',
+            'createdBy',
+            'createdAt'
+          ];
+
+          return d.keys().hasAll(fields)
+            && d.keys().hasOnly(fields)
+            && milkmanId.matches('^milkman_[0-9]{1,4}$')
+            && d.businessId == businessId
+            && validStaffName(d.name)
+            && validStaffPhone(d.phone)
+            && d.status == 'active'
+            && d.createdBy == request.auth.uid
+            && d.createdAt == request.time
+            // The matching login record is created alongside.
+            && user.role == 'milkman'
+            && user.authLinked == false;
+        }
+
+        function validMilkmanUpdate() {
+          let d = request.resource.data;
+
+          return d.diff(resource.data).affectedKeys().hasOnly([
+              'name',
+              'phone',
+              'status',
+              'updatedAt'
+            ])
+            && validStaffName(d.name)
+            && (!('phone' in d) || validStaffPhone(d.phone))
+            && d.status in ['active', 'inactive']
+            && d.updatedAt == request.time;
+        }
+
+        allow create: if isOwner(businessId)
+          && validNewMilkman();
+
+        allow update: if isOwner(businessId)
+          && validMilkmanUpdate();
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 7. DAILY DELIVERIES
+      // ========================================
+
+      match /deliveries/{deliveryId} {
+
+        // A milkman may also look up a delivery that does not exist yet
+        // (to check before marking it), but only see their own records.
+        allow read: if isOwner(businessId)
+
+          || (
+            isMilkman(businessId)
+            && (
+              resource == null
+              || resource.data.milkmanId == myId(businessId)
+            )
+          )
+
+          || (
+            isSelfCustomer(businessId, resource.data.customerId)
+          );
+
+        // NEW DELIVERY VALIDATION
+
+        function validDelivery() {
+
+          let d = request.resource.data;
+
+          let customer = get(
+            /databases/$(database)/documents/businesses/$(businessId)/customers/$(d.customerId)
+          ).data;
+
+          let fields = [
+            'customerId',
+            'milkmanId',
+            'productId',
+            'date',
+            'scheduledQuantityMl',
+            'deliveredQuantityMl',
+            'ratePaise',
+            'status',
+            'createdAt'
+          ];
+
+          return d.keys().hasAll(fields)
+            && d.keys().hasOnly(fields)
+
+            && d.customerId is string
+            && d.customerId.matches(
+              '^[A-Za-z0-9_-]+$'
+            )
+
+            && d.date is string
+            && d.date.matches(
+              '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            )
+
+            && deliveryId ==
+              d.customerId + '_' + d.date
+
+            && customer.status == 'active'
+
+            && customer.deliveryStartDate is string
+
+            && d.date >= customer.deliveryStartDate
+
+            && d.productId == customer.productId
+
+            && d.milkmanId == customer.milkmanId
+
+            && d.scheduledQuantityMl is int
+
+            && d.scheduledQuantityMl > 0
+
+            && d.scheduledQuantityMl <= 100000
+
+            && d.scheduledQuantityMl ==
+              customer.dailyQuantityMl
+
+            && d.deliveredQuantityMl ==
+              d.scheduledQuantityMl
+
+            && d.ratePaise is int
+
+            && d.ratePaise > 0
+
+            && d.ratePaise <= 100000
+
+            && d.ratePaise == customer.ratePaise
+
+            && d.status == 'delivered'
+
+            && d.createdAt == request.time;
+        }
+
+        // DELIVERY CORRECTION AND UNDO
+
+        function validDeliveryCorrection() {
+
+          let d = request.resource.data;
+
+          let old = resource.data;
+
+          let parts = old.date.split('-');
+
+          let invoiceId = old.customerId
+            + '_' + parts[0] + '-' + parts[1];
+
+          let customer = get(
+            /databases/$(database)/documents/businesses/$(businessId)/customers/$(old.customerId)
+          ).data;
+
+          return d.diff(old).affectedKeys().hasOnly([
+              'deliveredQuantityMl',
+              'status',
+              'updatedAt'
+            ])
+
+            && old.date.matches(
+              '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            )
+
+            && old.createdAt is timestamp
+
+            && (
+              old.createdAt + duration.value(330, 'm')
+            ).date() == (
+              request.time + duration.value(330, 'm')
+            ).date()
+
+            && !exists(
+              /databases/$(database)/documents/businesses/$(businessId)/invoices/$(invoiceId)
+            )
+
+            && old.status in [
+              'pending',
+              'delivered'
+            ]
+
+            && d.deliveredQuantityMl is int
+
+            && d.deliveredQuantityMl >= 0
+
+            && d.deliveredQuantityMl <= 100000
+
+            && (
+              (
+                d.status == 'pending'
+
+                && d.deliveredQuantityMl == 0
+              )
+
+              ||
+
+              (
+                d.status == 'delivered'
+
+                && d.deliveredQuantityMl > 0
+
+                && customer.status == 'active'
+              )
+            )
+
+            && d.updatedAt == request.time;
+        }
+
+        allow create: if (
+            isOwner(businessId)
+
+            // Milkman: only today, only their assigned customers.
+            || (
+              isMilkman(businessId)
+              && request.resource.data.milkmanId == myId(businessId)
+              && request.resource.data.date == todayIST()
+            )
+          )
+          && validDelivery();
+
+        allow update: if (
+            isOwner(businessId)
+
+            || (
+              isMilkman(businessId)
+              && resource.data.milkmanId == myId(businessId)
+              && resource.data.date == todayIST()
+            )
+          )
+          && validDeliveryCorrection();
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 8. HOLIDAY MANAGEMENT
+      // ========================================
+
+      match /holidays/{holidayId} {
+
+        allow read: if isOwner(businessId)
+
+          || assignedCustomer(
+            businessId,
+            resource.data.customerId
+          )
+
+          || (
+            isSelfCustomer(businessId, resource.data.customerId)
+          );
+
+        // NEW HOLIDAY VALIDATION
+
+        function validNewHoliday() {
+
+          let d = request.resource.data;
+
+          let customer = get(
+            /databases/$(database)/documents/businesses/$(businessId)/customers/$(d.customerId)
+          ).data;
+
+          let fields = [
+            'customerId',
+            'startDate',
+            'endDate',
+            'reason',
+            'status',
+            'createdAt'
+          ];
+
+          return d.keys().hasAll(fields)
+
+            && d.keys().hasOnly(fields)
+
+            && d.customerId is string
+
+            && d.customerId.matches(
+              '^[A-Za-z0-9_-]+$'
+            )
+
+            && d.startDate is string
+
+            && d.startDate.matches(
+              '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            )
+
+            && d.endDate is string
+
+            && d.endDate.matches(
+              '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            )
+
+            && d.endDate >= d.startDate
+
+            && holidayId ==
+              d.customerId + '_' + d.startDate
+
+            && customer.status == 'active'
+
+            && d.startDate >= customer.deliveryStartDate
+
+            && d.reason is string
+
+            && d.reason.size() <= 200
+
+            && d.status == 'approved'
+
+            && d.createdAt == request.time;
+        }
+
+        // HOLIDAY CANCELLATION
+
+        function validHolidayCancellation() {
+
+          let d = request.resource.data;
+
+          let old = resource.data;
+
+          return d.diff(old).affectedKeys().hasOnly([
+              'status',
+              'cancelledAt'
+            ])
+
+            && old.status == 'approved'
+
+            && d.status == 'cancelled'
+
+            && d.cancelledAt == request.time;
+        }
+
+        allow create: if isOwner(businessId)
+          && validNewHoliday();
+
+        allow update: if isOwner(businessId)
+          && validHolidayCancellation();
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 9. EXTRA ORDER MANAGEMENT
+      // ========================================
+
+      match /extraOrders/{orderId} {
+
+        allow read: if isOwner(businessId)
+
+          || assignedCustomer(
+            businessId,
+            resource.data.customerId
+          )
+
+          || (
+            isSelfCustomer(businessId, resource.data.customerId)
+          );
+
+        // NEW EXTRA ORDER VALIDATION
+
+        function validExtraOrder() {
+
+          let d = request.resource.data;
+
+          let customer = get(
+            /databases/$(database)/documents/businesses/$(businessId)/customers/$(d.customerId)
+          ).data;
+
+          let product = get(
+            /databases/$(database)/documents/businesses/$(businessId)/products/$(d.productId)
+          ).data;
+
+          let parts = d.deliveryDate.split('-');
+
+          let invoiceId = d.customerId
+            + '_' + parts[0] + '-' + parts[1];
+
+          let quantity =
+            d.quantityMl + d.quantityGrams;
+
+          let fields = [
+            'customerId',
+            'productId',
+            'deliveryDate',
+            'unit',
+            'quantityMl',
+            'quantityGrams',
+            'ratePaise',
+            'totalPaise',
+            'status',
+            'createdAt'
+          ];
+
+          return d.keys().hasAll(fields)
+
+            && d.keys().hasOnly(fields)
+
+            && d.customerId is string
+
+            && d.customerId.matches(
+              '^[A-Za-z0-9_-]+$'
+            )
+
+            && d.productId is string
+
+            && d.productId.matches(
+              '^[A-Za-z0-9_-]+$'
+            )
+
+            && d.deliveryDate is string
+
+            && d.deliveryDate.matches(
+              '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            )
+
+            && orderId == d.customerId
+              + '_' + d.productId
+              + '_' + d.deliveryDate
+
+            && customer.status == 'active'
+
+            && product.get('status', 'active')
+              != 'inactive'
+
+            && product.get('isActive', true)
+              != false
+
+            && d.quantityMl is int
+
+            && d.quantityGrams is int
+
+            && (
+              (
+                d.unit == 'L'
+
+                && product.unit.trim().lower() in [
+                  'l',
+                  'litre',
+                  'liter',
+                  'litres',
+                  'liters'
+                ]
+
+                && d.quantityMl > 0
+
+                && d.quantityGrams == 0
+              )
+
+              ||
+
+              (
+                d.unit == 'kg'
+
+                && product.unit.trim().lower() in [
+                  'kg',
+                  'kilogram',
+                  'kilograms'
+                ]
+
+                && d.quantityGrams > 0
+
+                && d.quantityMl == 0
+              )
+            )
+
+            && quantity > 0
+
+            && quantity <= 100000
+
+            && d.ratePaise is int
+
+            && d.ratePaise > 0
+
+            && d.ratePaise <= 100000
+
+            && d.ratePaise == product.ratePaise
+
+            && d.totalPaise is int
+
+            && d.totalPaise >= 0
+
+            && d.totalPaise * 1000
+              <= quantity * d.ratePaise + 500
+
+            && (d.totalPaise + 1) * 1000
+              > quantity * d.ratePaise + 500
+
+            && !exists(
+              /databases/$(database)/documents/businesses/$(businessId)/invoices/$(invoiceId)
+            )
+
+            && d.status == 'pending'
+
+            && d.createdAt == request.time;
+        }
+
+        // EXTRA ORDER COMPLETE AND CANCEL
+
+        function validExtraOrderUpdate() {
+
+          let d = request.resource.data;
+
+          let old = resource.data;
+
+          let parts = old.deliveryDate.split('-');
+
+          let invoiceId = old.customerId
+            + '_' + parts[0] + '-' + parts[1];
+
+          return d.diff(old).affectedKeys().hasOnly([
+              'status',
+              'updatedAt'
+            ])
+
+            && old.deliveryDate.matches(
+              '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+            )
+
+            && old.status == 'pending'
+
+            && d.status in [
+              'completed',
+              'cancelled'
+            ]
+
+            && !exists(
+              /databases/$(database)/documents/businesses/$(businessId)/invoices/$(invoiceId)
+            )
+
+            && d.updatedAt == request.time;
+        }
+
+        allow create: if isOwner(businessId)
+          && validExtraOrder();
+
+        allow update: if isOwner(businessId)
+          && validExtraOrderUpdate();
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 10. INVOICES
+      // ========================================
+
+      match /invoices/{invoiceId} {
+
+        allow read: if isOwner(businessId)
+
+          || (
+            isSelfCustomer(businessId, resource.data.customerId)
+          );
+
+        // NEW INVOICE: one per customer per completed month.
+        // Totals are computed and validated in the app; the rules
+        // enforce shape, ownership, uniqueness and arithmetic.
+
+        function validNewInvoice() {
+
+          let d = request.resource.data;
+
+          let fields = [
+            'businessId',
+            'customerId',
+            'invoiceNumber',
+            'period',
+            'status',
+            'paymentStatus',
+            'deliveredQuantityMl',
+            'regularPaise',
+            'extraPaise',
+            'totalPaise',
+            'paidPaise',
+            'outstandingPaise',
+            'createdBy',
+            'createdAt'
+          ];
+
+          return d.keys().hasAll(fields)
+            && d.keys().hasOnly(fields)
+
+            && d.businessId == businessId
+
+            && d.customerId is string
+            && d.customerId.matches('^[A-Za-z0-9_-]+$')
+
+            && exists(
+              /databases/$(database)/documents/businesses/$(businessId)/customers/$(d.customerId)
+            )
+
+            && d.period is string
+            && d.period.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+            && d.period < thisMonthIST()
+
+            && invoiceId == d.customerId + '_' + d.period
+
+            && d.invoiceNumber == 'INV-'
+              + d.period.replace('-', '')
+              + '-' + d.customerId
+
+            && d.status == 'finalized'
+
+            && d.deliveredQuantityMl is int
+            && d.deliveredQuantityMl >= 0
+
+            && d.regularPaise is int
+            && d.regularPaise >= 0
+
+            && d.extraPaise is int
+            && d.extraPaise >= 0
+
+            && d.totalPaise is int
+            && d.totalPaise == d.regularPaise + d.extraPaise
+
+            && d.paidPaise == 0
+            && d.outstandingPaise == d.totalPaise
+
+            && d.paymentStatus
+              == (d.totalPaise == 0 ? 'paid' : 'unpaid')
+
+            && d.createdBy == request.auth.uid
+            && d.createdAt == request.time;
+        }
+
+        // PAYMENT APPLIED: only the payment fields change, and the
+        // matching payment document must be created in the same write.
+
+        function validInvoicePayment() {
+
+          let d = request.resource.data;
+
+          let old = resource.data;
+
+          let paymentPath =
+            /databases/$(database)/documents/businesses/$(businessId)/payments/$(d.lastPaymentId);
+
+          let payment = getAfter(paymentPath).data;
+
+          return d.diff(old).affectedKeys().hasOnly([
+              'paidPaise',
+              'outstandingPaise',
+              'paymentStatus',
+              'lastPaymentId',
+              'updatedAt'
+            ])
+
+            && old.status == 'finalized'
+
+            && d.paidPaise is int
+            && d.outstandingPaise is int
+
+            && d.paidPaise > old.paidPaise
+            && d.outstandingPaise >= 0
+            && d.paidPaise + d.outstandingPaise == old.totalPaise
+
+            && d.paymentStatus
+              == (d.outstandingPaise == 0 ? 'paid' : 'partial')
+
+            && d.lastPaymentId is string
+            && !exists(paymentPath)
+            && payment.invoiceId == invoiceId
+            && payment.amountPaise == d.paidPaise - old.paidPaise
+
+            && d.updatedAt == request.time;
+        }
+
+        allow create: if isOwner(businessId)
+          && validNewInvoice();
+
+        allow update: if isOwner(businessId)
+          && validInvoicePayment();
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 11. PAYMENTS (recorded manually: cash,
+      //     bank transfer, cheque or other)
+      // ========================================
+
+      match /payments/{paymentId} {
+
+        allow read: if isOwner(businessId)
+
+          || (
+            isSelfCustomer(businessId, resource.data.customerId)
+          );
+
+        function validNewPayment() {
+
+          let d = request.resource.data;
+
+          let invoicePath =
+            /databases/$(database)/documents/businesses/$(businessId)/invoices/$(d.invoiceId);
+
+          let before = get(invoicePath).data;
+
+          let after = getAfter(invoicePath).data;
+
+          let fields = [
+            'businessId',
+            'customerId',
+            'invoiceId',
+            'amountPaise',
+            'method',
+            'paidOn',
+            'note',
+            'status',
+            'recordedBy',
+            'createdAt'
+          ];
+
+          return d.keys().hasAll(fields)
+            && d.keys().hasOnly(fields)
+
+            && d.businessId == businessId
+
+            && d.invoiceId is string
+            && d.invoiceId.matches('^[A-Za-z0-9_-]+$')
+
+            && before.status == 'finalized'
+            && before.customerId == d.customerId
+
+            && d.amountPaise is int
+            && d.amountPaise > 0
+            && d.amountPaise <= before.outstandingPaise
+
+            && after.lastPaymentId == paymentId
+            && after.paidPaise == before.paidPaise + d.amountPaise
+
+            && d.method in ['cash', 'bank_transfer', 'cheque', 'other']
+
+            && d.paidOn is string
+            && d.paidOn.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && d.paidOn <= todayIST()
+
+            && d.note is string
+            && d.note.size() <= 200
+
+            && d.status == 'recorded'
+
+            && d.recordedBy == request.auth.uid
+            && d.createdAt == request.time;
+        }
+
+        allow create: if isOwner(businessId)
+          && validNewPayment();
+
+        // Payments are an audit trail: never edited or deleted.
+        allow update, delete: if false;
+      }
+
+      // ========================================
+      // 12. PRODUCTS
+      // ========================================
+
+      match /products/{productId} {
+
+        allow read: if isMember(businessId);
+
+        // Today's rate-history entry must carry the product's rate.
+        function rateRecordedToday(ratePaise) {
+          let path =
+            /databases/$(database)/documents/businesses/$(businessId)/rates/$(productId + '_' + todayIST().replace('-', ''));
+
+          return existsAfter(path)
+            && getAfter(path).data.ratePaise == ratePaise
+            && getAfter(path).data.productId == productId
+            && getAfter(path).data.effectiveDate == todayIST();
+        }
+
+        function validProductName(name) {
+          return name is string
+            && name.trim().size() >= 2
+            && name.size() <= 60;
+        }
+
+        function validRate(ratePaise) {
+          return ratePaise is int
+            && ratePaise > 0
+            && ratePaise <= 100000;
+        }
+
+        function validNewProduct() {
+          let d = request.resource.data;
+
+          let fields = [
+            'businessId',
+            'name',
+            'unit',
+            'ratePaise',
+            'status',
+            'createdBy',
+            'createdAt'
+          ];
+
+          return d.keys().hasAll(fields)
+            && d.keys().hasOnly(fields)
+            && productId.matches('^[a-z0-9_]{2,40}$')
+            && d.businessId == businessId
+            && validProductName(d.name)
+            && d.unit in ['litre', 'kg']
+            && validRate(d.ratePaise)
+            && d.status == 'active'
+            && d.createdBy == request.auth.uid
+            && d.createdAt == request.time
+            && rateRecordedToday(d.ratePaise);
+        }
+
+        function validProductUpdate() {
+          let d = request.resource.data;
+
+          let changed = d.diff(resource.data).affectedKeys();
+
+          return changed.hasOnly([
+              'name',
+              'ratePaise',
+              'status',
+              'updatedAt'
+            ])
+            && validProductName(d.name)
+            && validRate(d.ratePaise)
+            && d.status in ['active', 'inactive']
+            && d.updatedAt == request.time
+            && (
+              !changed.hasAny(['ratePaise'])
+              || rateRecordedToday(d.ratePaise)
+            );
+        }
+
+        allow create: if isOwner(businessId)
+          && validNewProduct();
+
+        allow update: if isOwner(businessId)
+          && validProductUpdate();
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 13. RATES
+      // ========================================
+
+      match /rates/{rateId} {
+
+        allow read: if isMember(businessId);
+
+        // Rate history: one entry per product per day, effective today,
+        // always written together with the product's current rate.
+
+        function productAfter(productId) {
+          return getAfter(
+            /databases/$(database)/documents/businesses/$(businessId)/products/$(productId)
+          ).data;
+        }
+
+        function validNewRate() {
+          let d = request.resource.data;
+
+          let fields = [
+            'businessId',
+            'productId',
+            'ratePaise',
+            'effectiveDate',
+            'status',
+            'createdBy',
+            'createdAt'
+          ];
+
+          return d.keys().hasAll(fields)
+            && d.keys().hasOnly(fields)
+            && d.businessId == businessId
+            && d.productId is string
+            && d.productId.matches('^[A-Za-z0-9_-]+$')
+            && d.effectiveDate == todayIST()
+            && rateId == d.productId + '_'
+              + d.effectiveDate.replace('-', '')
+            && d.ratePaise is int
+            && d.ratePaise > 0
+            && d.ratePaise <= 100000
+            && d.status == 'active'
+            && productAfter(d.productId).ratePaise == d.ratePaise
+            && d.createdBy == request.auth.uid
+            && d.createdAt == request.time;
+        }
+
+        // Same-day correction of today's entry.
+        function validRateCorrection() {
+          let d = request.resource.data;
+
+          return d.diff(resource.data).affectedKeys().hasOnly([
+              'ratePaise',
+              'updatedAt'
+            ])
+            && resource.data.effectiveDate == todayIST()
+            && d.ratePaise is int
+            && d.ratePaise > 0
+            && d.ratePaise <= 100000
+            && productAfter(resource.data.productId).ratePaise
+              == d.ratePaise
+            && d.updatedAt == request.time;
+        }
+
+        allow create: if isOwner(businessId)
+          && validNewRate();
+
+        allow update: if isOwner(businessId)
+          && validRateCorrection();
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 14. NOTIFICATIONS
+      // ========================================
+
+      match /notifications/{notificationId} {
+
+        allow read: if isOwner(businessId)
+
+          || (
+            isSelfCustomer(businessId, resource.data.customerId)
+          );
+
+        // Owner's app writes in-app messages for a customer.
+        allow create: if isOwner(businessId)
+          && request.resource.data.keys().hasOnly(
+            ['businessId', 'customerId', 'type', 'args', 'read', 'createdAt'])
+          && request.resource.data.keys().hasAll(
+            ['businessId', 'customerId', 'type', 'args', 'read', 'createdAt'])
+          && request.resource.data.businessId == businessId
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/customers/$(request.resource.data.customerId))
+          && request.resource.data.type in
+            ['invoice', 'payment', 'request_approved', 'request_declined']
+          && request.resource.data.args is map
+          && request.resource.data.args.size() <= 5
+          && request.resource.data.read == false
+          && request.resource.data.createdAt == request.time;
+
+        // Customer can only mark their own messages as read.
+        allow update: if isSelfCustomer(businessId, resource.data.customerId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && request.resource.data.read == true;
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 15. DELIVERY ROUTES
+      // ========================================
+
+      // ========================================
+      // 15a. CUSTOMER REQUESTS
+      //      Customer asks; owner approves or declines.
+      //      Approval itself creates no data here: the owner
+      //      adds the holiday / extra order separately.
+      // ========================================
+
+      match /requests/{requestId} {
+
+        allow read: if isOwner(businessId)
+          || (
+            isCustomer(businessId)
+            && resource.data.customerId == myId(businessId)
+          );
+
+        allow create: if isSelfCustomer(businessId, request.resource.data.customerId)
+          && validNewRequest();
+
+        // Customer may only cancel their own pending request.
+        allow update: if (
+            isSelfCustomer(businessId, resource.data.customerId)
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'updatedAt'])
+            && request.resource.data.updatedAt == request.time
+          )
+          || (
+            isOwner(businessId)
+            && resource.data.status == 'pending'
+            && request.resource.data.status in ['approved', 'rejected']
+            && request.resource.data.ownerNote is string
+            && request.resource.data.ownerNote.size() <= 300
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'ownerNote', 'updatedAt'])
+            && request.resource.data.updatedAt == request.time
+          );
+
+        allow delete: if false;
+
+        function validNewRequest() {
+          let d = request.resource.data;
+          let dated = d.type in ['holiday', 'extra_milk'];
+          return d.keys().hasOnly([
+              'businessId', 'customerId', 'type', 'startDate', 'endDate',
+              'quantityMl', 'message', 'status', 'ownerNote', 'createdAt'
+            ])
+            && d.keys().hasAll([
+              'businessId', 'customerId', 'type', 'startDate', 'endDate',
+              'quantityMl', 'message', 'status', 'ownerNote', 'createdAt'
+            ])
+            && d.businessId == businessId
+            && d.type in ['holiday', 'extra_milk', 'other']
+            && d.status == 'pending'
+            && d.ownerNote == ''
+            && d.createdAt == request.time
+            && d.message is string
+            && d.message.size() <= 300
+            && d.startDate is string
+            && d.endDate is string
+            && d.quantityMl is int
+            && (
+              dated
+                ? (
+                  d.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+                  && d.endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+                  && d.startDate > todayIST()
+                  && d.endDate >= d.startDate
+                )
+                : (
+                  d.startDate == '' && d.endDate == ''
+                  && d.message.size() > 0
+                )
+            )
+            && (
+              d.type == 'extra_milk'
+                ? (
+                  d.quantityMl > 0 && d.quantityMl <= 20000
+                  && d.endDate == d.startDate
+                )
+                : d.quantityMl == 0
+            );
+        }
+      }
+
+      // routes/{milkmanId}: the owner's stop order for that milkman.
+      match /routes/{routeId} {
+
+        allow read: if isOwner(businessId)
+
+          || (
+            isMilkman(businessId)
+            && resource.data.milkmanId == myId(businessId)
+          );
+
+        allow create, update: if isOwner(businessId)
+          && request.resource.data.keys().hasOnly(
+            ['businessId', 'milkmanId', 'customerIds', 'updatedAt'])
+          && request.resource.data.businessId == businessId
+          && request.resource.data.milkmanId == routeId
+          && exists(/databases/$(database)/documents/businesses/$(businessId)/milkmen/$(routeId))
+          && request.resource.data.customerIds is list
+          && request.resource.data.customerIds.size() <= 500
+          && request.resource.data.updatedAt == request.time;
+
+        allow delete: if false;
+      }
+
+      // ========================================
+      // 16. AUDIT LOGS
+      // ========================================
+
+      match /auditLogs/{logId} {
+
+        allow read: if isOwner(businessId);
+      }
+    }
+
+    // ==========================================
+    // 17. DENY UNAUTHORIZED OPERATIONS
+    // ==========================================
+
+    match /{document=**} {
+
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,977 @@
+// Marathi translations. Keys are the English text used in tr().
+// Generated list - edit wording freely, keep {placeholders}.
+
+const Map<String, String> stringsMr = {
+  '/ L':
+      '/ लि.',
+  '/ kg':
+      '/ किलो',
+  'A delivery saved offline could not be synced: {error}':
+      'ऑफलाइन जतन केलेली डिलिव्हरी सिंक झाली नाही: {error}',
+  'Activate':
+      'सुरू करा',
+  'Active Customer':
+      'सक्रिय ग्राहक',
+  'Actual Delivery Status':
+      'प्रत्यक्ष डिलिव्हरी स्थिती',
+  'Actual Milk Quantity (L)':
+      'प्रत्यक्ष दूध प्रमाण (लि.)',
+  'Add':
+      'जोडा',
+  'Add Customer':
+      'ग्राहक जोडा',
+  'Add Customers':
+      'ग्राहक जोडा',
+  'Add Extra Order':
+      'जादा ऑर्डर जोडा',
+  'Add Holiday':
+      'सुट्टी जोडा',
+  'Add Milkman':
+      'दूधवाला जोडा',
+  'Add Product':
+      'उत्पादन जोडा',
+  'All':
+      'सर्व',
+  'All available records':
+      'सर्व उपलब्ध नोंदी',
+  'All checks passed. You can generate the invoice.':
+      'सर्व तपासण्या पूर्ण. तुम्ही बिल तयार करू शकता.',
+  'Amount due':
+      'देय रक्कम',
+  'Amount received':
+      'मिळालेली रक्कम',
+  'An invoice already exists for this month. Showing stored invoice amounts.':
+      'या महिन्याचे बिल आधीच तयार आहे. जतन केलेली रक्कम दाखवत आहे.',
+  'Applies to new customers and new extra orders from today. Existing customers keep their own rate; change it on the customer\'s page.':
+      'आजपासून नवीन ग्राहक व नवीन जादा ऑर्डरला लागू. जुन्या ग्राहकांचा दर तसाच राहील; तो ग्राहकाच्या पानावर बदला.',
+  'Apply from tomorrow?':
+      'उद्यापासून लागू करायचे?',
+  'Approve':
+      'मंजूर करा',
+  'Approved':
+      'मंजूर',
+  'Approved Holiday - No regular milk delivery.':
+      'मंजूर सुट्टी - नियमित दूध डिलिव्हरी नाही.',
+  'Are you sure you want to logout?':
+      'तुम्हाला नक्की लॉगआउट करायचे आहे का?',
+  'Area is too long':
+      'भाग खूप मोठा आहे',
+  'Area is too long.':
+      'भाग खूप मोठा आहे.',
+  'Back':
+      'मागे',
+  'Bank Transfer':
+      'बँक ट्रान्सफर',
+  'Bill Breakdown':
+      'बिलाचा तपशील',
+  'Billing & Payments':
+      'बिलिंग व पेमेंट',
+  'Billing Period':
+      'बिलिंग कालावधी',
+  'Billing Validation':
+      'बिल तपासणी',
+  'Blocking Issues':
+      'अडथळा आणणाऱ्या समस्या',
+  'Business Overview':
+      'व्यवसायाचा आढावा',
+  'Calculated Delivery Amount':
+      'मोजलेली डिलिव्हरी रक्कम',
+  'Calculated Monthly Bill':
+      'मोजलेले मासिक बिल',
+  'Cancel':
+      'रद्द करा',
+  'Cancel Holiday':
+      'सुट्टी रद्द करा',
+  'Cancel Holiday?':
+      'सुट्टी रद्द करायची?',
+  'Cancel Order':
+      'ऑर्डर रद्द करा',
+  'Cancel Order?':
+      'ऑर्डर रद्द करायची?',
+  'Cancel holiday from {start} to {end}?':
+      '{start} ते {end} सुट्टी रद्द करायची?',
+  'Cancelled':
+      'रद्द',
+  'Cash':
+      'रोख',
+  'Change / Undo':
+      'बदला / रद्द करा',
+  'Change quantity - {name}':
+      'प्रमाण बदला - {name}',
+  'Change rate':
+      'दर बदला',
+  'Check your internet connection.':
+      'इंटरनेट कनेक्शन तपासा.',
+  'Cheque':
+      'चेक',
+  'Choose':
+      'निवडा',
+  'Choose how to register customers.':
+      'ग्राहक कसे नोंदवायचे ते निवडा.',
+  'Close':
+      'बंद करा',
+  'Complete Order?':
+      'ऑर्डर पूर्ण करायची?',
+  'Completed':
+      'पूर्ण',
+  'Completed Extra Orders':
+      'पूर्ण जादा ऑर्डर',
+  'Completed Order Value - All Time':
+      'पूर्ण ऑर्डरची एकूण किंमत',
+  'Completion available on delivery date.':
+      'डिलिव्हरीच्या दिवशी पूर्ण करता येईल.',
+  'Confirm':
+      'पुष्टी करा',
+  'Confirm Customer Import':
+      'ग्राहक आयात निश्चित करा',
+  'Confirm that the product was delivered.':
+      'उत्पादन पोहोचवले याची पुष्टी करा.',
+  'Correction Reason':
+      'दुरुस्तीचे कारण',
+  'Correction Review':
+      'दुरुस्ती तपासणी',
+  'Could not create the PDF bill.':
+      'PDF बिल तयार करता आले नाही.',
+  'Current plan: {litres} L/day':
+      'सध्याचा प्लॅन: {litres} लि./दिवस',
+  'Customer':
+      'ग्राहक',
+  'Customer Requests':
+      'ग्राहक विनंत्या',
+  'Customer added successfully.':
+      'ग्राहक यशस्वीरीत्या जोडला.',
+  'Customer updated successfully!':
+      'ग्राहक माहिती अद्ययावत झाली!',
+  'Customers':
+      'ग्राहक',
+  'DESIGNED & DEVELOPED BY':
+      'डिझाइन व विकास',
+  'Daily Delivery':
+      'दैनिक डिलिव्हरी',
+  'Database unavailable. Check your connection.':
+      'डेटाबेस उपलब्ध नाही. कनेक्शन तपासा.',
+  'Days delivered':
+      'डिलिव्हरीचे दिवस',
+  'Deactivate':
+      'बंद करा',
+  'Decline':
+      'नाकारा',
+  'Decline request':
+      'विनंती नाकारा',
+  'Declined':
+      'नाकारली',
+  'Deliver Now':
+      'आता पोहोचवा',
+  'Delivered':
+      'पोहोचवले',
+  'Delivered Days':
+      'डिलिव्हरीचे दिवस',
+  'Delivered Milk Quantity':
+      'पोहोचवलेले दूध',
+  'Delivered quantity':
+      'पोहोचवलेले प्रमाण',
+  'Delivery Calendar':
+      'डिलिव्हरी दिनदर्शिका',
+  'Delivery Date':
+      'डिलिव्हरी तारीख',
+  'Delivery Overview':
+      'डिलिव्हरी आढावा',
+  'Delivery Record Summary':
+      'डिलिव्हरी नोंदींचा सारांश',
+  'Delivery Records':
+      'डिलिव्हरी नोंदी',
+  'Delivery Staff':
+      'डिलिव्हरी कर्मचारी',
+  'Delivery blocked - Approved Holiday':
+      'डिलिव्हरी बंद - मंजूर सुट्टी',
+  'Delivery successfully undone':
+      'डिलिव्हरी रद्द केली',
+  'Delivery undone for {name}.':
+      '{name} यांची डिलिव्हरी रद्द केली.',
+  'Delivery updated successfully':
+      'डिलिव्हरी अद्ययावत झाली',
+  'Done':
+      'झाले',
+  'Download Excel Template':
+      'Excel नमुना डाउनलोड करा',
+  'Due':
+      'बाकी',
+  'Edit':
+      'बदला',
+  'Edit Customer':
+      'ग्राहक माहिती बदला',
+  'Edit Milkman':
+      'दूधवाल्याची माहिती बदला',
+  'Email address':
+      'ईमेल पत्ता',
+  'Enter 0 to undo this delivery':
+      'ही डिलिव्हरी रद्द करण्यासाठी 0 टाका',
+  'Enter 0.001 to 100 litres.':
+      '0.001 ते 100 लिटर टाका.',
+  'Enter a quantity between 0.001 and 100.':
+      '0.001 ते 100 दरम्यान प्रमाण टाका.',
+  'Enter a valid 10-digit number.':
+      'योग्य 10 अंकी नंबर टाका.',
+  'Enter a valid address.':
+      'योग्य पत्ता टाका.',
+  'Enter a valid amount':
+      'योग्य रक्कम टाका',
+  'Enter a valid amount, e.g. 450 or 450.50':
+      'योग्य रक्कम टाका, उदा. 450 किंवा 450.50',
+  'Enter a valid name':
+      'योग्य नाव टाका',
+  'Enter a valid name.':
+      'योग्य नाव टाका.',
+  'Enter a valid positive amount.':
+      'योग्य रक्कम टाका.',
+  'Enter actual delivered quantity. The historical rate cannot be edited.':
+      'प्रत्यक्ष पोहोचवलेले प्रमाण टाका. जुना दर बदलता येत नाही.',
+  'Enter at least 5 characters.':
+      'किमान 5 अक्षरे टाका.',
+  'Enter valid address':
+      'योग्य पत्ता टाका',
+  'Enter valid mobile number':
+      'योग्य मोबाईल नंबर टाका',
+  'Enter valid order details.':
+      'ऑर्डरची योग्य माहिती टाका.',
+  'Enter valid quantity':
+      'योग्य प्रमाण टाका',
+  'Enter your email':
+      'तुमचा ईमेल टाका',
+  'Enter your password':
+      'तुमचा पासवर्ड टाका',
+  'Estimated Daily Amount':
+      'अंदाजे दैनिक रक्कम',
+  'Estimated bill so far':
+      'आतापर्यंतचे अंदाजे बिल',
+  'Estimates use the current milk plan.':
+      'अंदाज सध्याच्या दूध प्लॅनवर आधारित आहे.',
+  'Excel Bulk Import':
+      'Excel मधून एकत्र आयात',
+  'Excel template saved successfully!':
+      'Excel नमुना जतन झाला!',
+  'Expected Days':
+      'अपेक्षित दिवस',
+  'Explain the missing record...':
+      'गहाळ नोंदीचे कारण लिहा...',
+  'Extra Orders':
+      'जादा ऑर्डर',
+  'Extra Quantity':
+      'जादा प्रमाण',
+  'Extra litres':
+      'जादा लिटर',
+  'Extra milk':
+      'जादा दूध',
+  'Extra order saved successfully.':
+      'जादा ऑर्डर जतन झाली.',
+  'Extra orders':
+      'जादा ऑर्डर',
+  'Final bill is issued after the month ends.':
+      'अंतिम बिल महिना संपल्यावर मिळेल.',
+  'Finalized Invoices':
+      'अंतिम बिले',
+  'Financial Overview':
+      'आर्थिक आढावा',
+  'Firebase Login Successful':
+      'Firebase लॉगिन यशस्वी',
+  'Firestore Connection Successful':
+      'Firestore कनेक्शन यशस्वी',
+  'From tomorrow':
+      'उद्यापासून',
+  'Generate':
+      'तयार करा',
+  'Generate Invoice':
+      'बिल तयार करा',
+  'Generate Invoice?':
+      'बिल तयार करायचे?',
+  'Generating locks this month\'s deliveries and extra orders. The invoice cannot be edited afterwards.':
+      'बिल तयार केल्यावर या महिन्याच्या डिलिव्हरी व जादा ऑर्डर बंद होतील. नंतर बिल बदलता येणार नाही.',
+  'Generating...':
+      'तयार होत आहे...',
+  'Grow your business':
+      'तुमचा व्यवसाय वाढवा',
+  'Hi, {name}':
+      'नमस्कार, {name}',
+  'Hide password':
+      'पासवर्ड लपवा',
+  'Hindi':
+      'हिंदी',
+  'Historical Settings':
+      'जुनी सेटिंग्ज',
+  'Holiday':
+      'सुट्टी',
+  'Holiday Days':
+      'सुट्टीचे दिवस',
+  'Holiday Summary':
+      'सुट्टीचा सारांश',
+  'Holiday cancelled successfully.':
+      'सुट्टी रद्द झाली.',
+  'Holiday days':
+      'सुट्टीचे दिवस',
+  'Import':
+      'आयात करा',
+  'Import Report':
+      'आयात अहवाल',
+  'Importing Customers...':
+      'ग्राहक आयात होत आहेत...',
+  'Inactive Customer':
+      'निष्क्रिय ग्राहक',
+  'Inactive customer':
+      'निष्क्रिय ग्राहक',
+  'Incorrect email or password.':
+      'ईमेल किंवा पासवर्ड चुकीचा आहे.',
+  'Invoice Generation Blocked':
+      'बिल तयार करता येत नाही',
+  'Invoice Status':
+      'बिलाची स्थिती',
+  'Invoice not generated. Open the monthly bill to view charges.':
+      'बिल तयार झालेले नाही. रक्कम पाहण्यासाठी मासिक बिल उघडा.',
+  'Issues Requiring Review':
+      'तपासणी आवश्यक असलेल्या समस्या',
+  'L':
+      'लि.',
+  'Language':
+      'भाषा',
+  'Loading your business data...':
+      'तुमच्या व्यवसायाची माहिती येत आहे...',
+  'Logging out...':
+      'लॉगआउट होत आहे...',
+  'Logout':
+      'लॉगआउट',
+  'Manage Delivery':
+      'डिलिव्हरी व्यवस्थापन',
+  'Manage Extra Orders':
+      'जादा ऑर्डर व्यवस्थापन',
+  'Manage Holidays':
+      'सुट्ट्या व्यवस्थापन',
+  'Manage delivery':
+      'डिलिव्हरी व्यवस्थापन',
+  'Manage subscription status':
+      'सदस्यत्व स्थिती व्यवस्थापन',
+  'Manual Registration':
+      'हाताने नोंदणी',
+  'Marathi':
+      'मराठी',
+  'Mark Completed':
+      'पूर्ण म्हणून नोंदवा',
+  'Mark Delivered':
+      'पोहोचवले नोंदवा',
+  'Mark as delivered':
+      'पोहोचवले नोंदवा',
+  'Mark seen':
+      'पाहिले',
+  'Marked delivered for {name}.':
+      '{name} यांना पोहोचवले नोंदवले.',
+  'Maximum 300 characters.':
+      'जास्तीत जास्त 300 अक्षरे.',
+  'Message':
+      'संदेश',
+  'Milk ({qty})':
+      'दूध ({qty})',
+  'Milk Type':
+      'दुधाचा प्रकार',
+  'Milk received':
+      'मिळालेले दूध',
+  'Milkman':
+      'दूधवाला',
+  'Missed':
+      'चुकलेले',
+  'Missed Days':
+      'चुकलेले दिवस',
+  'Missed Records':
+      'चुकलेल्या नोंदी',
+  'Missing Days':
+      'गहाळ दिवस',
+  'Missing Delivery Dates':
+      'गहाळ डिलिव्हरी तारखा',
+  'Missing Delivery Record':
+      'गहाळ डिलिव्हरी नोंद',
+  'Mobile (optional)':
+      'मोबाईल (ऐच्छिक)',
+  'Monthly Bill':
+      'मासिक बिल',
+  'Monthly Billing':
+      'मासिक बिलिंग',
+  'Monthly Summary':
+      'मासिक सारांश',
+  'Monthly billing summary':
+      'मासिक बिलिंग सारांश',
+  'My Bills':
+      'माझी बिले',
+  'My Milk Account':
+      'माझे दूध खाते',
+  'My Requests':
+      'माझ्या विनंत्या',
+  'NOT FINALIZED':
+      'अंतिम नाही',
+  'NOT GENERATED':
+      'तयार नाही',
+  'Name':
+      'नाव',
+  'New Request':
+      'नवीन विनंती',
+  'No':
+      'नाही',
+  'No bills yet.':
+      'अजून बिल नाही.',
+  'No customers are assigned to you yet.':
+      'तुम्हाला अजून ग्राहक दिलेले नाहीत.',
+  'No customers found':
+      'ग्राहक सापडले नाहीत',
+  'No customers found.':
+      'ग्राहक सापडले नाहीत.',
+  'No dashboard data available.':
+      'डॅशबोर्डसाठी माहिती उपलब्ध नाही.',
+  'No delivery record for this date.':
+      'या तारखेची डिलिव्हरी नोंद नाही.',
+  'No delivery staff yet.':
+      'अजून डिलिव्हरी कर्मचारी नाहीत.',
+  'No holidays found.':
+      'सुट्ट्या सापडल्या नाहीत.',
+  'No orders found.':
+      'ऑर्डर सापडल्या नाहीत.',
+  'No payments recorded yet.':
+      'अजून पेमेंट नोंदवलेले नाही.',
+  'No pending requests.':
+      'प्रलंबित विनंत्या नाहीत.',
+  'No products yet.':
+      'अजून उत्पादने नाहीत.',
+  'No requests yet.\nAsk to pause delivery, order extra milk or send a message to the dairy.':
+      'अजून विनंत्या नाहीत.\nडिलिव्हरी थांबवा, जादा दूध मागवा किंवा डेअरीला संदेश पाठवा.',
+  'No scheduled customers found':
+      'नियोजित ग्राहक सापडले नाहीत',
+  'No supported products available.':
+      'योग्य उत्पादने उपलब्ध नाहीत.',
+  'No validation result available.':
+      'तपासणीचा निकाल उपलब्ध नाही.',
+  'Not Finalized':
+      'अंतिम नाही',
+  'Not Generated':
+      'तयार नाही',
+  'Not allowed. Ask the owner to check your account.':
+      'परवानगी नाही. मालकाला तुमचे खाते तपासायला सांगा.',
+  'Not allowed. Make sure the latest Firestore rules are deployed.':
+      'परवानगी नाही. नवीन Firestore नियम प्रकाशित केले आहेत का ते तपासा.',
+  'Note (optional)':
+      'टीप (ऐच्छिक)',
+  'Nothing in this list.':
+      'या यादीत काही नाही.',
+  'Offline - you can keep marking deliveries.':
+      'ऑफलाइन - तुम्ही डिलिव्हरी नोंदवत राहू शकता.',
+  'On holiday':
+      'सुट्टीवर',
+  'Only completed orders are included in billing.':
+      'फक्त पूर्ण ऑर्डर बिलात येतात.',
+  'Only delivered milk and completed extra orders are charged. This is a preview until you validate and generate the invoice. Unclassified days must be resolved first.':
+      'फक्त पोहोचवलेले दूध व पूर्ण जादा ऑर्डरचे पैसे लागतात. बिल तपासून तयार करेपर्यंत हा अंदाज आहे. आधी अवर्गीकृत दिवस सोडवा.',
+  'Order Summary':
+      'ऑर्डर सारांश',
+  'Other':
+      'इतर',
+  'Outstanding Amount':
+      'बाकी रक्कम',
+  'Owner':
+      'मालक',
+  'Owner Dashboard':
+      'मालक डॅशबोर्ड',
+  'PAID':
+      'भरले',
+  'PARTIAL':
+      'अंशतः',
+  'PARTLY PAID':
+      'अंशतः भरले',
+  'PASS':
+      'पास',
+  'PDF Bill':
+      'PDF बिल',
+  'POWERED BY':
+      'सौजन्य',
+  'Paid':
+      'भरले',
+  'Paid Amount':
+      'भरलेली रक्कम',
+  'Paid Customers':
+      'पैसे भरलेले ग्राहक',
+  'Partial':
+      'अंशतः',
+  'Password':
+      'पासवर्ड',
+  'Pause / holiday':
+      'थांबवा / सुट्टी',
+  'Pay the owner by cash or bank transfer.':
+      'मालकाला रोख किंवा बँक ट्रान्सफरने पैसे द्या.',
+  'Payment History':
+      'पेमेंट इतिहास',
+  'Payment Pending':
+      'पेमेंट बाकी',
+  'Payment Status':
+      'पेमेंट स्थिती',
+  'Payment method':
+      'पेमेंट पद्धत',
+  'Payment recorded.':
+      'पेमेंट नोंदवले.',
+  'Payments':
+      'पेमेंट',
+  'Pending':
+      'प्रलंबित',
+  'Pending Deliveries':
+      'बाकी डिलिव्हरी',
+  'Pending Extra Orders':
+      'बाकी जादा ऑर्डर',
+  'Pending Records':
+      'बाकी नोंदी',
+  'Per kg':
+      'प्रति किलो',
+  'Per litre':
+      'प्रति लिटर',
+  'Please enter a valid email address.':
+      'कृपया योग्य ईमेल पत्ता टाका.',
+  'Please enter your email and password.':
+      'कृपया ईमेल व पासवर्ड टाका.',
+  'Powered by TechMitraCraft':
+      'TechMitraCraft द्वारे',
+  'Preferred Language':
+      'पसंतीची भाषा',
+  'Product':
+      'उत्पादन',
+  'Products & Rates':
+      'उत्पादने व दर',
+  'Protected by Firebase Authentication':
+      'Firebase Authentication द्वारे सुरक्षित',
+  'REVIEW':
+      'तपासा',
+  'Rate':
+      'दर',
+  'Rate from today':
+      'आजपासून दर',
+  'Reactivate':
+      'पुन्हा सुरू करा',
+  'Ready to Invoice':
+      'बिलासाठी तयार',
+  'Reason (Optional)':
+      'कारण (ऐच्छिक)',
+  'Reason (optional)':
+      'कारण (ऐच्छिक)',
+  'Record Payment':
+      'पेमेंट नोंदवा',
+  'Refresh':
+      'रिफ्रेश',
+  'Refresh calendar':
+      'दिनदर्शिका रिफ्रेश करा',
+  'Refresh customers':
+      'ग्राहक रिफ्रेश करा',
+  'Refresh dashboard':
+      'डॅशबोर्ड रिफ्रेश करा',
+  'Refresh deliveries':
+      'डिलिव्हरी रिफ्रेश करा',
+  'Refresh failed. Showing previously loaded data.':
+      'रिफ्रेश झाले नाही. आधीची माहिती दाखवत आहे.',
+  'Register an individual customer.':
+      'एक ग्राहक नोंदवा.',
+  'Regular Milk Amount':
+      'नियमित दुधाची रक्कम',
+  'Regular Plan: {litres} L/day':
+      'नियमित प्लॅन: {litres} लि./दिवस',
+  'Remaining':
+      'बाकी',
+  'Rename':
+      'नाव बदला',
+  'Rename Product':
+      'उत्पादनाचे नाव बदला',
+  'Resolve Missing Delivery':
+      'गहाळ डिलिव्हरी सोडवा',
+  'Resolve every blocking issue above to enable invoice generation.':
+      'बिल तयार करण्यासाठी वरील सर्व समस्या सोडवा.',
+  'Retry':
+      'पुन्हा प्रयत्न करा',
+  'Retry Verification':
+      'पुन्हा तपासा',
+  'Review Correction':
+      'दुरुस्ती तपासा',
+  'Review all issues before accepting this amount.':
+      'ही रक्कम स्वीकारण्यापूर्वी सर्व समस्या तपासा.',
+  'Review only. No delivery records will be saved until secure correction saving is enabled.':
+      'फक्त तपासणी. सुरक्षित दुरुस्ती सुरू होईपर्यंत डिलिव्हरी नोंद जतन होणार नाही.',
+  'Review these dates against actual delivery records. Missing records must not automatically be charged.':
+      'या तारखा प्रत्यक्ष डिलिव्हरी नोंदींशी जुळवा. गहाळ नोंदींचे पैसे आपोआप लावू नका.',
+  'Review validation passed. This correction has not been saved.':
+      'तपासणी पूर्ण. ही दुरुस्ती जतन झालेली नाही.',
+  'Run Security Test':
+      'सुरक्षा चाचणी चालवा',
+  'Save':
+      'जतन करा',
+  'Save Correction':
+      'दुरुस्ती जतन करा',
+  'Save Customer':
+      'ग्राहक जतन करा',
+  'Save Extra Order':
+      'जादा ऑर्डर जतन करा',
+  'Save Holiday':
+      'सुट्टी जतन करा',
+  'Save Payment':
+      'पेमेंट जतन करा',
+  'Saved on phone - will sync when online.':
+      'फोनवर जतन केले - इंटरनेट आल्यावर सिंक होईल.',
+  'Saved on phone, waiting to sync':
+      'फोनवर जतन, सिंकची वाट',
+  'Saved. New milk settings start tomorrow.':
+      'जतन केले. नवीन दूध सेटिंग्ज उद्यापासून.',
+  'Saving Holiday...':
+      'सुट्टी जतन होत आहे...',
+  'Saving Order...':
+      'ऑर्डर जतन होत आहे...',
+  'Saving...':
+      'जतन होत आहे...',
+  'Search customer...':
+      'ग्राहक शोधा...',
+  'Search customers...':
+      'ग्राहक शोधा...',
+  'Search name, mobile or area':
+      'नाव, मोबाईल किंवा भाग शोधा',
+  'Security Test Results':
+      'सुरक्षा चाचणी निकाल',
+  'Select Excel File':
+      'Excel फाईल निवडा',
+  'Select Product':
+      'उत्पादन निवडा',
+  'Select milk type and delivery staff.':
+      'दुधाचा प्रकार व डिलिव्हरी कर्मचारी निवडा.',
+  'Send Request':
+      'विनंती पाठवा',
+  'Share PDF Bill':
+      'PDF बिल पाठवा',
+  'Show password':
+      'पासवर्ड दाखवा',
+  'Sign In':
+      'साइन इन',
+  'Sign in to your DoodhFlow account.':
+      'तुमच्या DoodhFlow खात्यात साइन इन करा.',
+  'Smart Milk. Simple Management.':
+      'स्मार्ट दूध. सोपे व्यवस्थापन.',
+  'Some delivery or extra order records are still pending.':
+      'काही डिलिव्हरी किंवा जादा ऑर्डर नोंदी अजून बाकी आहेत.',
+  'Something went wrong.':
+      'काहीतरी चुकले.',
+  'Something went wrong. Please try again.':
+      'काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.',
+  'Supported format: .xlsx\nMaximum 500 records':
+      'फॉरमॅट: .xlsx\nजास्तीत जास्त 500 नोंदी',
+  'Testing...':
+      'तपासत आहे...',
+  'They will no longer be able to sign in or be assigned new customers.':
+      'त्यांना साइन इन करता येणार नाही आणि नवीन ग्राहक देता येणार नाहीत.',
+  'This month\'s records are being reviewed by the owner.':
+      'या महिन्याच्या नोंदी मालक तपासत आहेत.',
+  'This order will not be included in billing.':
+      'ही ऑर्डर बिलात येणार नाही.',
+  'To deliver':
+      'पोहोचवायचे',
+  'Today\'s Deliveries':
+      'आजच्या डिलिव्हरी',
+  'Today\'s milk is already delivered at the current rate and quantity. Save the new milk settings now and start using them from tomorrow?':
+      'आजचे दूध सध्याच्या दराने व प्रमाणाने आधीच पोहोचवले आहे. नवीन सेटिंग्ज आता जतन करून उद्यापासून वापरायच्या?',
+  'Too many attempts. Please try again later.':
+      'खूप प्रयत्न झाले. थोड्या वेळाने प्रयत्न करा.',
+  'Total':
+      'एकूण',
+  'Total Calendar Days':
+      'एकूण दिवस',
+  'Total Customers':
+      'एकूण ग्राहक',
+  'Total Finalized Billing':
+      'एकूण अंतिम बिलिंग',
+  'Total Invoice Amount':
+      'बिलाची एकूण रक्कम',
+  'Total Invoices':
+      'एकूण बिले',
+  'Total Milk':
+      'एकूण दूध',
+  'Total Milk Delivered':
+      'एकूण पोहोचवलेले दूध',
+  'Travel, vacation, etc.':
+      'प्रवास, सुट्टी इ.',
+  'Try Again':
+      'पुन्हा प्रयत्न करा',
+  'UNKNOWN':
+      'अज्ञात',
+  'UNPAID':
+      'बाकी',
+  'Unable to cancel holiday.':
+      'सुट्टी रद्द करता आली नाही.',
+  'Unable to complete customer import.':
+      'ग्राहक आयात पूर्ण झाली नाही.',
+  'Unable to generate invoice. Please try again.':
+      'बिल तयार झाले नाही. पुन्हा प्रयत्न करा.',
+  'Unable to load customers. Please try again.':
+      'ग्राहक लोड झाले नाहीत. पुन्हा प्रयत्न करा.',
+  'Unable to load dashboard. Please try again.':
+      'डॅशबोर्ड लोड झाला नाही. पुन्हा प्रयत्न करा.',
+  'Unable to load delivery calendar.':
+      'डिलिव्हरी दिनदर्शिका लोड झाली नाही.',
+  'Unable to load delivery records.':
+      'डिलिव्हरी नोंदी लोड झाल्या नाहीत.',
+  'Unable to load extra orders.':
+      'जादा ऑर्डर लोड झाल्या नाहीत.',
+  'Unable to load historical settings. Please retry.':
+      'जुनी सेटिंग्ज लोड झाली नाहीत. पुन्हा प्रयत्न करा.',
+  'Unable to load holidays.':
+      'सुट्ट्या लोड झाल्या नाहीत.',
+  'Unable to load monthly bill.':
+      'मासिक बिल लोड झाले नाही.',
+  'Unable to load monthly billing.':
+      'मासिक बिलिंग लोड झाले नाही.',
+  'Unable to load options.':
+      'पर्याय लोड झाले नाहीत.',
+  'Unable to load products or delivery staff.':
+      'उत्पादने किंवा डिलिव्हरी कर्मचारी लोड झाले नाहीत.',
+  'Unable to load products.':
+      'उत्पादने लोड झाली नाहीत.',
+  'Unable to load today\'s route. Connect to the internet once so the route can be saved on this phone.':
+      'आजचा मार्ग लोड झाला नाही. मार्ग या फोनवर जतन होण्यासाठी एकदा इंटरनेटशी जोडा.',
+  'Unable to load your account.':
+      'तुमचे खाते लोड झाले नाही.',
+  'Unable to logout. Try again.':
+      'लॉगआउट झाले नाही. पुन्हा प्रयत्न करा.',
+  'Unable to record payment. Please try again.':
+      'पेमेंट नोंदवता आले नाही. पुन्हा प्रयत्न करा.',
+  'Unable to restore session. Please sign in again.':
+      'सत्र पुन्हा सुरू झाले नाही. कृपया पुन्हा साइन इन करा.',
+  'Unable to review delivery correction.':
+      'डिलिव्हरी दुरुस्ती तपासता आली नाही.',
+  'Unable to save customer. Check permissions and internet.':
+      'ग्राहक जतन झाला नाही. परवानगी व इंटरनेट तपासा.',
+  'Unable to save delivery.':
+      'डिलिव्हरी जतन झाली नाही.',
+  'Unable to save extra order.':
+      'जादा ऑर्डर जतन झाली नाही.',
+  'Unable to save holiday.':
+      'सुट्टी जतन झाली नाही.',
+  'Unable to save. Please try again.':
+      'जतन झाले नाही. पुन्हा प्रयत्न करा.',
+  'Unable to sign in. Please try again.':
+      'साइन इन झाले नाही. पुन्हा प्रयत्न करा.',
+  'Unable to update customer. Check permissions and internet.':
+      'ग्राहक अद्ययावत झाला नाही. परवानगी व इंटरनेट तपासा.',
+  'Unable to update delivery':
+      'डिलिव्हरी अद्ययावत झाली नाही',
+  'Unable to update order.':
+      'ऑर्डर अद्ययावत झाली नाही.',
+  'Unable to validate monthly bill.':
+      'मासिक बिल तपासता आले नाही.',
+  'Unclassified Calendar Days':
+      'अवर्गीकृत दिवस',
+  'Undo Delivery':
+      'डिलिव्हरी रद्द करा',
+  'Undone':
+      'रद्द केले',
+  'Unfinalized bill previews are not included.':
+      'अंतिम न केलेले बिल अंदाज यात नाहीत.',
+  'Unpaid':
+      'बाकी',
+  'Update':
+      'अद्ययावत करा',
+  'Update Customer':
+      'ग्राहक अद्ययावत करा',
+  'Updated to {qty} for {name}.':
+      '{name} यांच्यासाठी {qty} केले.',
+  'Updating...':
+      'अद्ययावत होत आहे...',
+  'Upload Customer Excel':
+      'ग्राहक Excel अपलोड करा',
+  'Upload Excel':
+      'Excel अपलोड करा',
+  'Upload multiple customers from an Excel file.':
+      'Excel फाईलमधून अनेक ग्राहक अपलोड करा.',
+  'Validate & Generate Invoice':
+      'तपासा व बिल तयार करा',
+  'Validated Subtotal':
+      'तपासलेली उप-एकूण रक्कम',
+  'Validating...':
+      'तपासत आहे...',
+  'Validation Report':
+      'तपासणी अहवाल',
+  'Validation failed.':
+      'तपासणी अयशस्वी.',
+  'Verified Historical Rate (Rs/L)':
+      'तपासलेला जुना दर (रु./लि.)',
+  'Verified historical settings':
+      'तपासलेली जुनी सेटिंग्ज',
+  'Verified history unavailable.':
+      'तपासलेला इतिहास उपलब्ध नाही.',
+  'Verifying historical settings...':
+      'जुनी सेटिंग्ज तपासत आहे...',
+  'Verifying your session...':
+      'तुमचे सत्र तपासत आहे...',
+  'View Monthly Bill':
+      'मासिक बिल पाहा',
+  'View Monthly Calendar':
+      'मासिक दिनदर्शिका पाहा',
+  'Waiting':
+      'वाट पाहत आहे',
+  'Welcome back!':
+      'पुन्हा स्वागत!',
+  'Welcome, {name}':
+      'स्वागत, {name}',
+  'Yes, Cancel':
+      'हो, रद्द करा',
+  'You do not have permission to access this account.':
+      'तुम्हाला हे खाते उघडण्याची परवानगी नाही.',
+  'Your account access is not configured.':
+      'तुमच्या खात्याचा प्रवेश सेट केलेला नाही.',
+  'Your account has been disabled.':
+      'तुमचे खाते बंद केले आहे.',
+  'e.g. Buffalo Milk, Paneer':
+      'उदा. म्हशीचे दूध, पनीर',
+  'e.g. cheque number or who paid':
+      'उदा. चेक नंबर किंवा कोणी भरले',
+  '{count} waiting to sync. Go online before midnight.':
+      '{count} सिंकच्या प्रतीक्षेत. मध्यरात्रीपूर्वी इंटरनेटशी जोडा.',
+  '{done} of {total} delivered':
+      '{total} पैकी {done} पोहोचवले',
+  'Milk Bill':
+      'दूध बिल',
+  'Bill to':
+      'ग्राहक',
+  'Milk delivered':
+      'पोहोचवलेले दूध',
+  'Regular milk':
+      'नियमित दूध',
+  'Balance due':
+      'बाकी रक्कम',
+  'Payments received':
+      'मिळालेले पेमेंट',
+  'Thank you! Please pay by cash, bank transfer or cheque.':
+      'धन्यवाद! कृपया रोख, बँक ट्रान्सफर किंवा चेकने पैसे द्या.',
+  'Phone: {phone}':
+      'फोन: {phone}',
+  'Invoice {number}':
+      'बिल {number}',
+  'Period: {period}':
+      'कालावधी: {period}',
+  'Status: {status}':
+      'स्थिती: {status}',
+  'Date':
+      'तारीख',
+  'Method':
+      'पद्धत',
+  'Amount':
+      'रक्कम',
+  'Address':
+      'पत्ता',
+  'Billed':
+      'बिल केलेली रक्कम',
+  'Bills for this month':
+      'या महिन्याची बिले',
+  'Bills for this month are made after it ends.':
+      'या महिन्याची बिले महिना संपल्यावर तयार होतात.',
+  'Business Settings':
+      'व्यवसाय सेटिंग्ज',
+  'Business name':
+      'व्यवसायाचे नाव',
+  'Create Dairy':
+      'डेअरी तयार करा',
+  'Create your dairy account. You will be its owner and can add milk types, delivery staff and customers.':
+      'तुमचे डेअरी खाते तयार करा. तुम्ही त्याचे मालक असाल आणि दुधाचे प्रकार, डिलिव्हरी कर्मचारी व ग्राहक जोडू शकाल.',
+  'Creating...':
+      'तयार होत आहे...',
+  'Customers with dues (all months)':
+      'बाकी असलेले ग्राहक (सर्व महिने)',
+  'Delivery Routes':
+      'डिलिव्हरी मार्ग',
+  'Delivery days':
+      'डिलिव्हरीचे दिवस',
+  'Delivery value':
+      'डिलिव्हरीची किंमत',
+  'Hold and drag a customer to change the delivery order.':
+      'डिलिव्हरीचा क्रम बदलण्यासाठी ग्राहकाला दाबून ओढा.',
+  'Messages':
+      'संदेश',
+  'Milk by area':
+      'भागानुसार दूध',
+  'New dairy? Create an account':
+      'नवीन डेअरी? खाते तयार करा',
+  'No deliveries this month.':
+      'या महिन्यात डिलिव्हरी नाही.',
+  'No dues. Everyone has paid.':
+      'काहीही बाकी नाही. सर्वांनी पैसे भरले.',
+  'No messages yet.':
+      'अजून संदेश नाहीत.',
+  'Note printed on bills':
+      'बिलावर छापली जाणारी टीप',
+  'Password must be at least 8 characters.':
+      'पासवर्ड किमान 8 अक्षरांचा हवा.',
+  'Payment of {amount} received. Thank you!':
+      '{amount} पेमेंट मिळाले. धन्यवाद!',
+  'Payments received this month':
+      'या महिन्यात मिळालेले पेमेंट',
+  'Phone':
+      'फोन',
+  'Reports':
+      'अहवाल',
+  'Route order saved.':
+      'मार्गाचा क्रम जतन केला.',
+  'Save Order':
+      'क्रम जतन करा',
+  'Settings saved.':
+      'सेटिंग्ज जतन केल्या.',
+  'Start a new dairy':
+      'नवीन डेअरी सुरू करा',
+  'This email already has an account. Sign in instead.':
+      'या ईमेलचे खाते आधीच आहे. साइन इन करा.',
+  'Unable to create the dairy. Please try again.':
+      'डेअरी तयार झाली नाही. पुन्हा प्रयत्न करा.',
+  'Unable to load messages.':
+      'संदेश लोड झाले नाहीत.',
+  'Unable to load report.':
+      'अहवाल लोड झाला नाही.',
+  'Unable to load routes.':
+      'मार्ग लोड झाले नाहीत.',
+  'Unable to load settings.':
+      'सेटिंग्ज लोड झाल्या नाहीत.',
+  'Your bill for {period} is ready: {amount}.':
+      'तुमचे {period} चे बिल तयार आहे: {amount}.',
+  'Your name':
+      'तुमचे नाव',
+  'Your request was approved: {summary}':
+      'तुमची विनंती मंजूर झाली: {summary}',
+  'Your request was declined: {summary}':
+      'तुमची विनंती नाकारली: {summary}',
+  'Your request was declined: {summary}. Note: {note}':
+      'तुमची विनंती नाकारली: {summary}. टीप: {note}',
+  'e.g. Bank details or thank-you message':
+      'उदा. बँक तपशील किंवा धन्यवाद संदेश',
+  '{count} customers':
+      '{count} ग्राहक',
+  '{month} so far':
+      '{month} आतापर्यंत',
+  'Business name must be 2 to 80 characters.':
+      'व्यवसायाचे नाव 2 ते 80 अक्षरांचे हवे.',
+  'Address is too long.':
+      'पत्ता खूप मोठा आहे.',
+  'Bill note is too long.':
+      'बिल टीप खूप मोठी आहे.',
+  'January':
+      'जानेवारी',
+  'February':
+      'फेब्रुवारी',
+  'March':
+      'मार्च',
+  'April':
+      'एप्रिल',
+  'May':
+      'मे',
+  'June':
+      'जून',
+  'July':
+      'जुलै',
+  'August':
+      'ऑगस्ट',
+  'September':
+      'सप्टेंबर',
+  'October':
+      'ऑक्टोबर',
+  'November':
+      'नोव्हेंबर',
+  'December':
+      'डिसेंबर',
+};

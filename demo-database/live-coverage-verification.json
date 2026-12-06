@@ -1,0 +1,403 @@
+{
+  "businessId": "demo_business_001",
+  "generatedAt": "2026-12-04T11:03:05.207Z",
+  "mode": "LIVE_READ_ONLY",
+  "summary": {
+    "liveCustomers": 27,
+    "reviewedCustomers": 26,
+    "totalMissingDates": 20,
+    "approvedHolidayDates": 0,
+    "existingDeliveredDates": 0,
+    "existingMissedDates": 3,
+    "pendingDeliveryDates": 0,
+    "unresolvedDates": 7,
+    "conflictingDates": 10,
+    "invalidDates": 0,
+    "customersWithRateHistory": 26,
+    "customersWithoutRateHistory": 0,
+    "approvedCoverageRecords": 0,
+    "databaseWrites": 0
+  },
+  "customers": [
+    {
+      "customerId": "customer_001",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_002",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-12-01",
+          "classification": "no_live_evidence",
+          "holidayIds": [],
+          "deliveryIds": [],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_003",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_004",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_005",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-11-10",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_005_nov10"
+          ],
+          "deliveryIds": [
+            "customer_005_2026-11-10"
+          ],
+          "requiresReview": true
+        },
+        {
+          "date": "2026-11-11",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_005_nov10"
+          ],
+          "deliveryIds": [
+            "customer_005_2026-11-11"
+          ],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_006",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_007",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-11-20",
+          "classification": "missed_record_found",
+          "holidayIds": [],
+          "deliveryIds": [
+            "customer_007_2026-11-20"
+          ],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_008",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_009",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_010",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-11-10",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_010_nov10"
+          ],
+          "deliveryIds": [
+            "customer_010_2026-11-10"
+          ],
+          "requiresReview": true
+        },
+        {
+          "date": "2026-11-11",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_010_nov10"
+          ],
+          "deliveryIds": [
+            "customer_010_2026-11-11"
+          ],
+          "requiresReview": true
+        },
+        {
+          "date": "2026-12-01",
+          "classification": "no_live_evidence",
+          "holidayIds": [],
+          "deliveryIds": [],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_011",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-12-01",
+          "classification": "no_live_evidence",
+          "holidayIds": [],
+          "deliveryIds": [],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_012",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-12-01",
+          "classification": "no_live_evidence",
+          "holidayIds": [],
+          "deliveryIds": [],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_013",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_014",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-11-20",
+          "classification": "missed_record_found",
+          "holidayIds": [],
+          "deliveryIds": [
+            "customer_014_2026-11-20"
+          ],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_015",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-11-10",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_015_nov10"
+          ],
+          "deliveryIds": [
+            "customer_015_2026-11-10"
+          ],
+          "requiresReview": true
+        },
+        {
+          "date": "2026-11-11",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_015_nov10"
+          ],
+          "deliveryIds": [
+            "customer_015_2026-11-11"
+          ],
+          "requiresReview": true
+        },
+        {
+          "date": "2026-12-01",
+          "classification": "no_live_evidence",
+          "holidayIds": [],
+          "deliveryIds": [],
+          "requiresReview": true
+        },
+        {
+          "date": "2026-12-02",
+          "classification": "no_live_evidence",
+          "holidayIds": [],
+          "deliveryIds": [],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_016",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-12-01",
+          "classification": "no_live_evidence",
+          "holidayIds": [],
+          "deliveryIds": [],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_017",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_018",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_019",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_020",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-11-10",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_020_nov10"
+          ],
+          "deliveryIds": [
+            "customer_020_2026-11-10"
+          ],
+          "requiresReview": true
+        },
+        {
+          "date": "2026-11-11",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_020_nov10"
+          ],
+          "deliveryIds": [
+            "customer_020_2026-11-11"
+          ],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_021",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-11-20",
+          "classification": "missed_record_found",
+          "holidayIds": [],
+          "deliveryIds": [
+            "customer_021_2026-11-20"
+          ],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "customer_022",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_023",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_024",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    },
+    {
+      "customerId": "customer_025",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": [
+        {
+          "date": "2026-11-10",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_025_nov10"
+          ],
+          "deliveryIds": [
+            "customer_025_2026-11-10"
+          ],
+          "requiresReview": true
+        },
+        {
+          "date": "2026-11-11",
+          "classification": "conflicting_records",
+          "holidayIds": [
+            "customer_025_nov10"
+          ],
+          "deliveryIds": [
+            "customer_025_2026-11-11"
+          ],
+          "requiresReview": true
+        }
+      ]
+    },
+    {
+      "customerId": "wZPq7A7qGxbytBurP4X9",
+      "customerExists": true,
+      "currentStatus": "active",
+      "rateHistoryCount": 1,
+      "missingDateResults": []
+    }
+  ]
+}
