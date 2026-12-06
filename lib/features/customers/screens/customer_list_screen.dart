@@ -136,12 +136,12 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
 
                 profileRow(
                   'Milk Rate',
-                  'â‚¹${customer.rate.toStringAsFixed(2)}/L',
+                  '₹${customer.rate.toStringAsFixed(2)}/L',
                 ),
 
                 profileRow(
                   'Estimated Daily Amount',
-                  'â‚¹${customer.dailyAmount.toStringAsFixed(2)}',
+                  '₹${customer.dailyAmount.toStringAsFixed(2)}',
                 ),
 
                 profileRow('Delivery Staff ID', customer.milkmanId),
@@ -506,7 +506,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                   const Spacer(),
 
                   Text(
-                    'â‚¹${customer.rate.toStringAsFixed(2)}/L',
+                    '₹${customer.rate.toStringAsFixed(2)}/L',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ],
