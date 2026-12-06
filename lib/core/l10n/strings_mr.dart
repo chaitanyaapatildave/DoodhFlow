@@ -974,4 +974,8 @@ const Map<String, String> stringsMr = {
       'नोव्हेंबर',
   'December':
       'डिसेंबर',
+  'Email sign-up is turned off in Firebase. Enable Email/Password in Firebase Authentication.':
+      'Firebase मध्ये ईमेल नोंदणी बंद आहे. Firebase Authentication मध्ये Email/Password सुरू करा.',
+  'Sign-up is not enabled on the server yet. Publish the latest Firestore rules, then try again.':
+      'सर्व्हरवर नोंदणी अजून सुरू नाही. नवीन Firestore नियम प्रकाशित करा आणि पुन्हा प्रयत्न करा.',
 };

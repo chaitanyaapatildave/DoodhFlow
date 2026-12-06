@@ -65,8 +65,14 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
         'weak-password' => tr('Password must be at least 8 characters.'),
         'invalid-email' => tr('Please enter a valid email address.'),
         'network-request-failed' => tr('Check your internet connection.'),
-        _ => tr('Unable to create the dairy. Please try again.'),
+        'operation-not-allowed' => tr('Email sign-up is turned off in Firebase. Enable Email/Password in Firebase Authentication.'),
+        _ => '${tr('Unable to create the dairy. Please try again.')} (${e.code})',
       });
+    } on FirebaseException catch (e) {
+      debugPrint('Create business error: $e');
+      setState(() => _error = e.code == 'permission-denied'
+          ? tr('Sign-up is not enabled on the server yet. Publish the latest Firestore rules, then try again.')
+          : '${tr('Unable to create the dairy. Please try again.')} (${e.code})');
     } catch (e) {
       debugPrint('Create business error: $e');
       setState(() => _error = tr('Unable to create the dairy. Please try again.'));

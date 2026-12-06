@@ -487,3 +487,5 @@ September	सप्टेंबर	सितंबर
 October	ऑक्टोबर	अक्टूबर
 November	नोव्हेंबर	नवंबर
 December	डिसेंबर	दिसंबर
+Email sign-up is turned off in Firebase. Enable Email/Password in Firebase Authentication.	Firebase मध्ये ईमेल नोंदणी बंद आहे. Firebase Authentication मध्ये Email/Password सुरू करा.	Firebase में ईमेल साइन-अप बंद है. Firebase Authentication में Email/Password चालू करें.
+Sign-up is not enabled on the server yet. Publish the latest Firestore rules, then try again.	सर्व्हरवर नोंदणी अजून सुरू नाही. नवीन Firestore नियम प्रकाशित करा आणि पुन्हा प्रयत्न करा.	सर्वर पर साइन-अप अभी चालू नहीं है. नए Firestore नियम प्रकाशित करें, फिर कोशिश करें.
