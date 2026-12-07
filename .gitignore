@@ -66,3 +66,16 @@ service-account*.json
 firebase-debug.log
 firestore-debug.log
 android/build/
+
+# --- Secrets: never commit ---
+*firebase-key*.json
+*adminsdk*.json
+*-admin.json
+.env
+.env.*
+*.pem
+*.p12
+.firebaserc.local
+
+# Large media / archives
+*.zip
