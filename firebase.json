@@ -1,1 +1,24 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"doodhflow","appId":"1:117311187723:android:fc1289b08df711f90b900e","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"doodhflow","configurations":{"android":"1:117311187723:android:fc1289b08df711f90b900e"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "doodhflow",
+          "appId": "1:117311187723:android:fc1289b08df711f90b900e",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "doodhflow",
+          "configurations": {
+            "android": "1:117311187723:android:fc1289b08df711f90b900e"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "doodhflow_secure_firestore.rules"
+  }
+}
