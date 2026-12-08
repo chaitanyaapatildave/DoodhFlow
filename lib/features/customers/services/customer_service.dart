@@ -388,6 +388,12 @@ class CustomerService {
         throw StateError('Customer not found.');
       }
 
+      // An imported customer is completed only with a mobile number.
+      if (old['status'] == 'incomplete' &&
+          !RegExp(r'^[6-9][0-9]{9}$').hasMatch(phone.trim())) {
+        throw StateError('Enter the mobile number to complete this customer.');
+      }
+
       // DETECT DELIVERY SETTINGS CHANGES
 
       final settingsChanged =

@@ -1,6 +1,8 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../core/utils/xlsx_writer.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../billing/models/payment_model.dart';
 import '../../billing/services/invoice_pdf_service.dart';
@@ -20,6 +22,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
   MonthlyReport? _report;
   bool _loading = true;
+  bool _exporting = false;
   String? _error;
 
   @override
@@ -47,6 +50,36 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
+  /// Saves the selected month's customer-wise report as an Excel file.
+  Future<void> downloadExcel() async {
+    setState(() => _exporting = true);
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      final bytes = await _service.exportExcel(_month.year, _month.month);
+      final saved = await FilePicker.saveFile(
+        fileName: ReportService.excelFileName(_month.year, _month.month),
+        bytes: bytes,
+        mimeType: XlsxWriter.mimeType,
+      );
+      if (saved != null) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(tr('Excel report saved.')),
+            backgroundColor: AppTheme.success,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Excel report error: $e');
+      messenger.showSnackBar(
+        SnackBar(content: Text(tr('Unable to create the Excel report.'))),
+      );
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
   void shiftMonth(int by) {
     final next = DateTime(_month.year, _month.month + by);
     final now = DateTime.now();
@@ -67,7 +100,22 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(title: Text(tr('Reports'))),
+      appBar: AppBar(
+        title: Text(tr('Reports')),
+        actions: [
+          IconButton(
+            tooltip: tr('Download Excel'),
+            onPressed: _loading || _exporting ? null : downloadExcel,
+            icon: _exporting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.download),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(

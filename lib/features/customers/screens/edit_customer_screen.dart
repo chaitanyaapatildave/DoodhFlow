@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../models/customer_model.dart';
 import '../services/customer_service.dart';
+import '../services/delivery_log_import_service.dart';
+import '../../deliveries/services/delivery_service.dart';
 import '../../../core/l10n/app_language.dart';
 
 class EditCustomerScreen extends StatefulWidget {
@@ -62,7 +64,9 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
         ? customer.language
         : 'mr';
 
-    _active = customer.isActive;
+    // An imported (incomplete) customer becomes active once its missing
+    // details are saved here.
+    _active = customer.isActive || customer.status == 'incomplete';
 
     loadOptions();
   }
@@ -146,6 +150,141 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
     return null;
   }
 
+  // PRICE IMPORTED DELIVERY HISTORY
+  // Days imported from an Excel delivery log have no rate until the owner
+  // confirms one for a date range here. Asked only when such days exist.
+
+  Future<void> offerImportedPricing() async {
+    final service = DeliveryLogImportService();
+
+    List<String> dates;
+    try {
+      dates = await service.unpricedImportedDates(widget.customer.id);
+    } catch (e) {
+      debugPrint('Imported pricing lookup error: $e');
+      return;
+    }
+    if (dates.isEmpty || !mounted) return;
+
+    final rate = TextEditingController(text: _rate.text);
+    var from = dates.first;
+    var to = dates.last;
+
+    DateTime asDate(String s) => DateTime.parse(s);
+    String asText(DateTime d) => DeliveryService.formatDate(d);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialog) {
+          final count = dates
+              .where((d) => d.compareTo(from) >= 0 && d.compareTo(to) <= 0)
+              .length;
+
+          Future<void> pick(bool start) async {
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: asDate(start ? from : to),
+              firstDate: asDate(dates.first),
+              lastDate: asDate(dates.last),
+            );
+            if (picked == null) return;
+            setDialog(() {
+              if (start) {
+                from = asText(picked);
+              } else {
+                to = asText(picked);
+              }
+            });
+          }
+
+          return AlertDialog(
+            title: Text(tr('Price imported deliveries?')),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${dates.length} imported delivery days have no rate. '
+                  'Confirm the rate and dates it applies to.',
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: rate,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: tr('Rate per Litre (₹)'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => pick(true),
+                  child: Text('From: $from'),
+                ),
+                TextButton(
+                  onPressed: () => pick(false),
+                  child: Text('To: $to'),
+                ),
+                Text('$count days will be priced.'),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(tr('Later')),
+              ),
+              FilledButton(
+                onPressed: count == 0 || from.compareTo(to) > 0
+                    ? null
+                    : () => Navigator.pop(context, true),
+                child: Text(tr('Apply rate')),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    final rupees = double.tryParse(rate.text.trim());
+    rate.dispose();
+
+    if (confirmed != true || !mounted) return;
+
+    if (rupees == null || !rupees.isFinite || rupees <= 0 || rupees > 1000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Enter a valid amount'))),
+      );
+      return;
+    }
+
+    try {
+      final priced = await service.priceImported(
+        customerId: widget.customer.id,
+        ratePaise: (rupees * 100).round(),
+        from: from,
+        to: to,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$priced imported days priced.')),
+      );
+    } catch (e) {
+      debugPrint('Imported pricing error: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is StateError
+                ? e.message
+                : tr('Unable to update customer. Check permissions and internet.'),
+          ),
+        ),
+      );
+    }
+  }
+
   // UPDATE CUSTOMER
 
   Future<void> saveChanges() async {
@@ -203,6 +342,10 @@ class _EditCustomerScreenState extends State<EditCustomerScreen> {
         fromTomorrow = true;
         await submitUpdate(fromTomorrow: true);
       }
+
+      if (!mounted) return;
+
+      if (_active) await offerImportedPricing();
 
       if (!mounted) return;
 

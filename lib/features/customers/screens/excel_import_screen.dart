@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../../../app/theme/app_theme.dart';
 import '../services/customer_service.dart';
 import '../services/excel_import_service.dart';
+import '../services/delivery_log.dart';
+import '../services/delivery_log_import_service.dart';
 import '../../../core/l10n/app_language.dart';
 
 class ExcelImportScreen extends StatefulWidget {
@@ -16,8 +18,14 @@ class ExcelImportScreen extends StatefulWidget {
 class _ExcelImportScreenState extends State<ExcelImportScreen> {
   final _excelService = ExcelImportService();
   final _customerService = CustomerService();
+  final _logService = DeliveryLogImportService();
 
   List<Map<String, String>> _records = [];
+
+  /// Set when the file is a delivery log (dates x customer columns).
+  DeliveryLog? _log;
+
+  /// What an import of [_log] would save, one plan per customer.
 
   String? _fileName;
   String? _error;
@@ -91,6 +99,7 @@ class _ExcelImportScreenState extends State<ExcelImportScreen> {
       _error = null;
       _records = [];
       _fileName = null;
+      _log = null;
     });
 
     try {
@@ -107,7 +116,30 @@ class _ExcelImportScreenState extends State<ExcelImportScreen> {
         throw const FormatException('Select an Excel file smaller than 5 MB.');
       }
 
-      final records = _excelService.readExcel(bytes);
+      final sheets = _excelService.decodeSheets(bytes);
+
+      // Every worksheet is read; months come from the dates themselves.
+      final log = DeliveryLog.readWorkbook(sheets);
+
+      if (log != null) {
+        final plans = await _logService.planAll(log);
+
+        if (!mounted) return;
+
+        setState(() {
+          _log = log;
+          _fileName = file.name;
+          _records = logRecords(log, plans);
+        });
+
+        return;
+      }
+
+      _log = null;
+
+      final rows = sheets.values.first;
+
+      final records = _excelService.readRows(rows);
 
       final customers = await _customerService.getCustomers();
 
@@ -120,70 +152,32 @@ class _ExcelImportScreenState extends State<ExcelImportScreen> {
           .where((p) => p.isNotEmpty)
           .toSet();
 
-      final productIds = products
+      final milkProducts = products
           .where(
             (p) =>
                 ['litre', 'liter', 'l', 'L'].contains(p['unit']) ||
                 ['cow', 'buffalo'].contains(p['id']),
           )
-          .map((p) => p['id'].toString())
-          .toSet();
+          .toList();
 
-      final milkmanIds = milkmen.map((m) => m['id'].toString()).toSet();
+      final today = CustomerService.todayIST();
 
       final seenPhones = <String>{};
 
       for (final row in records) {
+        // Normalises the row in place (phone, product, dates, defaults).
+        var reason = ExcelImportService.resolveRow(
+          row,
+          products: milkProducts,
+          milkmen: milkmen,
+          today: today,
+        );
+
         final phone = row['phone'] ?? '';
-        final name = row['name'] ?? '';
-        final address = row['address'] ?? '';
-        final area = row['area'] ?? '';
 
-        final quantity = double.tryParse(row['quantityLitres'] ?? '');
-
-        final rate = double.tryParse(row['rateRupees'] ?? '');
-
-        final date = row['deliveryStartDate'] ?? '';
-        final parsedDate = DateTime.tryParse(date);
-
-        final validDate =
-            parsedDate != null &&
-            RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date) &&
-            parsedDate.toIso8601String().substring(0, 10) == date;
-
-        String? reason;
-
-        if (name.length < 2 || name.length > 100) {
-          reason = 'Invalid name';
-        } else if (!RegExp(r'^[6-9][0-9]{9}$').hasMatch(phone)) {
-          reason = 'Invalid mobile number';
-        } else if (existingPhones.contains(phone) ||
-            seenPhones.contains(phone)) {
+        if (reason == null &&
+            (existingPhones.contains(phone) || seenPhones.contains(phone))) {
           reason = 'Duplicate mobile number';
-        } else if (address.isEmpty ||
-            address.length > 500 ||
-            area.length > 100) {
-          reason = 'Invalid address or area';
-        } else if (!productIds.contains(row['productId'])) {
-          reason = 'Invalid milk product';
-        } else if (!milkmanIds.contains(row['milkmanId'])) {
-          reason = 'Invalid delivery staff';
-        } else if (quantity == null ||
-            !quantity.isFinite ||
-            quantity <= 0 ||
-            quantity > 100 ||
-            (quantity * 1000).round() <= 0) {
-          reason = 'Invalid milk quantity';
-        } else if (rate == null ||
-            !rate.isFinite ||
-            rate <= 0 ||
-            rate > 1000 ||
-            (rate * 100).round() <= 0) {
-          reason = 'Invalid rate';
-        } else if (!validDate) {
-          reason = 'Invalid start date';
-        } else if (!['mr', 'en', 'hi'].contains(row['language'])) {
-          reason = 'Invalid language';
         }
 
         row['status'] = reason == null ? 'Valid' : 'Invalid';
@@ -211,6 +205,140 @@ class _ExcelImportScreenState extends State<ExcelImportScreen> {
       if (mounted) {
         setState(() => _loading = false);
       }
+    }
+  }
+
+  /// Preview rows for a delivery log, one per customer column, shown with
+  /// the existing preview list.
+  static List<Map<String, String>> logRecords(
+    DeliveryLog log,
+    List<LogPlan> plans,
+  ) {
+    String columnName(int c) {
+      var n = c + 1;
+      var s = '';
+      while (n > 0) {
+        s = String.fromCharCode(65 + (n - 1) % 26) + s;
+        n = (n - 1) ~/ 26;
+      }
+      return s;
+    }
+
+    return [
+      for (int i = 0; i < log.customers.length; i++)
+        () {
+          final c = log.customers[i];
+          final p = plans[i];
+          final phone = c.phone.isEmpty ? 'No mobile' : c.phone;
+          final total = c.deliveriesMl.values.fold<int>(0, (a, b) => a + b);
+          final summary = '$phone · ${c.deliveriesMl.length} days · '
+              '${total / 1000} L';
+
+          final String status;
+          final String reason;
+
+          if (p.conflicts.isNotEmpty) {
+            status = 'Invalid';
+            reason = p.conflicts.join('\n');
+          } else if (!p.hasChanges) {
+            status = 'Skipped';
+            reason = 'Already saved ($summary)';
+          } else {
+            status = 'Valid';
+            reason = '';
+          }
+
+          return {
+            'rowNumber': '${log.headerRow + 1}, column ${columnName(c.column)}',
+            // Where the customer is: sheet(s) and column(s).
+            'where': log.sheets.length > 1 || c.source.startsWith('Row')
+                ? c.source
+                : 'Row ${log.headerRow + 1}, ${c.source}',
+            'name': c.name,
+            'phone': p.customerId == null
+                ? '$summary · new customer'
+                : '$summary · ${p.deliveriesToCreate.length} new days',
+            'logIndex': '$i',
+            'status': status,
+            'reason': reason,
+          };
+        }(),
+    ];
+  }
+
+  /// Saves a delivery log: plans again against fresh data, so a second
+  /// upload or a parallel change never duplicates anything.
+  Future<void> importLog(DeliveryLog log) async {
+    int customersCreated = 0;
+    int customersUpdated = 0;
+    int deliveriesSaved = 0;
+    int skipped = 0;
+    int conflicts = 0;
+    int failed = 0;
+
+    final plans = await _logService.planAll(log);
+    final fresh = logRecords(log, plans);
+
+    for (int i = 0; i < plans.length; i++) {
+      final plan = plans[i];
+      final row = _records[i];
+
+      if (row['status'] != 'Valid' || fresh[i]['status'] != 'Valid') {
+        if (fresh[i]['status'] == 'Skipped') skipped++;
+        if (fresh[i]['status'] == 'Invalid') conflicts++;
+        _records[i] = fresh[i];
+        continue;
+      }
+
+      try {
+        deliveriesSaved += await _logService.apply(plan);
+
+        if (plan.newCustomer != null) {
+          customersCreated++;
+        } else if (plan.fieldUpdates.isNotEmpty ||
+            plan.deliveriesToCreate.isNotEmpty) {
+          customersUpdated++;
+        }
+
+        row['status'] = 'Imported';
+        row['reason'] = 'Successfully imported';
+      } catch (e) {
+        failed++;
+        row['status'] = 'Failed';
+        row['reason'] = 'Unable to save customer';
+        debugPrint('Delivery log import failed for ${row['name']}: $e');
+      }
+
+      if (!mounted) return;
+      setState(() {});
+    }
+
+    if (!mounted) return;
+
+    await showDialog<void>(
+      barrierDismissible: false,
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr('Import Report')),
+        content: Text(
+          'New customers: $customersCreated\n'
+          'Customers updated: $customersUpdated\n'
+          'Delivery days saved: $deliveriesSaved\n'
+          'Already saved (skipped): $skipped\n'
+          'Conflicts (not saved): $conflicts\n'
+          'Failed: $failed',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(tr('Done')),
+          ),
+        ],
+      ),
+    );
+
+    if (mounted && customersCreated + customersUpdated > 0) {
+      Navigator.pop(context, true);
     }
   }
 
@@ -247,6 +375,13 @@ class _ExcelImportScreenState extends State<ExcelImportScreen> {
     int duplicates = 0;
 
     try {
+      final log = _log;
+
+      if (log != null) {
+        await importLog(log);
+        return;
+      }
+
       final customers = await _customerService.getCustomers();
 
       final existingPhones = customers
@@ -443,7 +578,7 @@ class _ExcelImportScreenState extends State<ExcelImportScreen> {
                   ),
                   title: Text(row['name'] ?? ''),
                   subtitle: Text(
-                    'Row ${row['rowNumber']}\n'
+                    '${row['where'] ?? 'Row ${row['rowNumber']}'}\n'
                     '${valid ? row['phone'] : row['reason']}',
                   ),
                   trailing: Text(tr(row['status'] ?? '')),
