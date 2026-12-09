@@ -187,7 +187,7 @@ describe('incomplete customer from import', () => {
       businessId: BID, customerId: 'c1', productId: 'cow',
       milkmanId: 'milkman_1', dailyQuantityMl: 1000, ratePaise: 6000,
       effectiveDate: TODAY, source: 'customer_settings_update',
-      isDemo: false, createdAt: ts(),
+      isDemo: true, createdAt: ts(),
     });
     await assertSucceeds(batch.commit());
   });
