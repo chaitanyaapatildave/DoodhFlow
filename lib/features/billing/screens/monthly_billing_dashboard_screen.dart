@@ -87,7 +87,7 @@ class _MonthlyBillingDashboardScreenState
       if (!mounted) return;
 
       setState(() {
-        _customers = customers;
+        _customers = customers.where((c) => !c.isArchived).toList();
         _invoices = invoiceMap;
       });
     } catch (e) {
@@ -570,7 +570,13 @@ class _MonthlyBillingDashboardScreenState
                       ),
 
                       Text(
-                        customer.isActive ? customer.area : tr('Inactive customer'),
+                        customer.isActive
+                            ? customer.area
+                            : customer.isIncomplete
+                                ? (customer.isBillingReady
+                                    ? tr('Incomplete: billing only')
+                                    : tr('Incomplete: set milk type and rate'))
+                                : tr('Inactive customer'),
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.secondaryText,

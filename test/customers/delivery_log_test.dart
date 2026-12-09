@@ -76,8 +76,11 @@ void main() {
       expect(log.customers[1].problems, isEmpty);
       expect(log.customers[2].phone, '9876500003');
       expect(log.customers[3].phone, '9876500004');
-      // Only a real wrong number is reported.
-      expect(log.customers[4].problems.single, contains('12345'));
+      // A wrong number is a warning: the customer is still imported,
+      // without a mobile.
+      expect(log.customers[4].problems, isEmpty);
+      expect(log.customers[4].phone, '');
+      expect(log.customers[4].warnings.single, contains('12345'));
 
       final plan = DeliveryLog.plan(
         log.customers[1],
@@ -115,7 +118,10 @@ void main() {
         ['2026-11-02', 1, 1],
         ['2026-11-03', 1, 1],
       ])!;
-      expect(log.customers[0].problems, hasLength(2));
+      // The unreadable quantity blocks; the invalid mobile only warns.
+      expect(log.customers[0].problems, hasLength(1));
+      expect(log.customers[0].warnings.single, contains('12345'));
+      expect(log.customers[0].phone, '');
       expect(log.customers[1].problems, isEmpty);
       expect(log.customers[1].phone, '9876500002');
     });
@@ -160,7 +166,10 @@ void main() {
         today: '2026-12-07',
       );
       expect(again.customerId, 'b');
-      expect(again.hasChanges, isFalse);
+      // Only the column's import link is saved (first upload after links).
+      expect(again.linkToCreate, isTrue);
+      expect(again.deliveriesToCreate, isEmpty);
+      expect(again.newCustomer, isNull);
       expect(again.conflicts, isEmpty);
     });
 
@@ -173,11 +182,14 @@ void main() {
         ['2026-11-02', 1, 1, 1, 1],
         ['2026-11-03', 1, 1, 1, 1],
       ])!;
+      // Kept as four separate customers (never merged), with a warning.
+      expect(log.customers, hasLength(4));
       for (final c in log.customers) {
-        expect(c.problems.single, contains('Same name as column'));
+        expect(c.problems, isEmpty);
+        expect(c.warnings.single, contains('Same name as column'));
       }
-      expect(log.customers[0].problems.single, contains('column D'));
-      expect(log.customers[1].problems.single, contains('column E'));
+      expect(log.customers[0].warnings.single, contains('column D'));
+      expect(log.customers[1].warnings.single, contains('column E'));
       expect(log.customers[2].deliveriesMl, hasLength(3));
     });
 
@@ -201,9 +213,26 @@ void main() {
         invoicedMonths: const {},
         today: '2026-12-07',
       );
-      expect(plan.conflicts, isEmpty);
+      // Same name, other mobile: never a silent second customer - the
+      // owner chooses (here: a different person).
       expect(plan.customerId, isNull);
-      expect(plan.newCustomer!['phone'], '9876500044');
+      expect(plan.newCustomer, isNull);
+      expect(plan.candidates.map((c) => c.id), ['p1']);
+      final chosen = DeliveryLog.plan(
+        log.customers.single,
+        existing: [
+          CustomerModel.fromMap('p1', {
+            'name': 'Patel', 'phone': '9876500037', 'status': 'active',
+            'deliveryStartDate': '2026-11-01',
+          }),
+        ],
+        savedDeliveries: const {},
+        invoicedMonths: const {},
+        today: '2026-12-07',
+        resolvedTo: DeliveryLog.newCustomerChoice,
+      );
+      expect(chosen.conflicts, isEmpty);
+      expect(chosen.newCustomer!['phone'], '9876500044');
     });
 
     test('the same date twice is reported', () {
@@ -440,7 +469,9 @@ void main() {
             ...month(2026, 11, ['Ram']),
           ],
         })!;
-        expect(log.customers.single.problems.single, contains('12345'));
+        expect(log.customers.single.problems, isEmpty);
+        expect(log.customers.single.phone, '');
+        expect(log.customers.single.warnings.single, contains('12345'));
       });
 
       test('a details list with two mobiles for one name is not guessed', () {
@@ -453,7 +484,8 @@ void main() {
           ],
         })!;
         expect(log.customers.single.phone, '');
-        expect(log.customers.single.problems.single, contains('several'));
+        expect(log.customers.single.problems, isEmpty);
+        expect(log.customers.single.warnings.single, contains('several'));
       });
     });
 
@@ -482,9 +514,12 @@ void main() {
         'B': month(2026, 10, ['patil'], phones: ['9876500002']),
         'C': month(2026, 11, ['patil']),
       })!;
-      final flagged = log.customers.where((c) => c.problems.isNotEmpty);
+      // Never guessed: the one without a mobile is its own customer.
+      expect(log.customers, hasLength(3));
+      expect(log.customers.every((c) => c.problems.isEmpty), isTrue);
+      final flagged = log.customers.where((c) => c.warnings.isNotEmpty);
       expect(flagged.single.source, 'C column B');
-      expect(log.customers.where((c) => c.problems.isEmpty), hasLength(2));
+      expect(flagged.single.phone, '');
     });
 
     test('13. the same day twice across sheets: identical once, else conflict',
@@ -598,7 +633,8 @@ void main() {
       expect(plan.deliveriesToCreate, isEmpty);
       expect(plan.fieldUpdates, isEmpty);
       expect(plan.skippedDeliveries, 4);
-      expect(plan.hasChanges, isFalse);
+      // Only the import link is new.
+      expect(plan.hasChanges, plan.linkToCreate);
     });
 
     test('updated file: fills a missing phone and adds only new days', () {
@@ -649,7 +685,8 @@ void main() {
       expect(plan.deliveriesToCreate.containsKey('2026-11-01'), isFalse);
     });
 
-    test('a phone that belongs to someone else is a conflict', () {
+    test('a phone that belongs to someone else: new customer, no mobile',
+        () {
       final plan = DeliveryLog.plan(
         ram,
         existing: [customer('c9', 'Mohan', phone: '9876500001')],
@@ -657,7 +694,14 @@ void main() {
         invoicedMonths: const {},
         today: '2026-12-07',
       );
-      expect(plan.conflicts.single, contains('Mohan'));
+      // Not merged into Mohan, not blocked, number not reused.
+      expect(plan.conflicts, isEmpty);
+      expect(plan.customerId, isNull);
+      expect(plan.newCustomer!['name'], 'Ram');
+      expect(plan.newCustomer!['phone'], '');
+      expect(plan.newCustomer!['status'], 'incomplete');
+      expect(plan.warnings.single, contains('Mohan'));
+      expect(plan.deliveriesToCreate, isNotEmpty);
     });
 
     test('two existing customers with the same name are not guessed', () {
@@ -689,6 +733,250 @@ void main() {
       expect(plan.conflicts.any((c) => c.contains('already billed')), isTrue);
       expect(plan.conflicts.any((c) => c.contains('future')), isTrue);
       expect(plan.conflicts.any((c) => c.contains('start')), isTrue);
+    });
+  });
+  // Regression: an Excel file where 19 of 73 customers shared a mobile
+  // number with another customer showed "Mobile number is in more than one
+  // column" and none of the 19 could be imported.
+  group('duplicate and missing mobiles (regression)', () {
+    const today = '2026-12-08';
+
+    List<List<dynamic>> month(
+      int year,
+      int month,
+      List<String> names, {
+      List<dynamic>? phones,
+      int days = 3,
+    }) =>
+        [
+          ['Date', ...names],
+          if (phones != null) ['Mobile', ...phones],
+          for (int d = 1; d <= days; d++)
+            [
+              '$year-${month.toString().padLeft(2, '0')}-'
+                  '${d.toString().padLeft(2, '0')}',
+              for (final _ in names) 1,
+            ],
+        ];
+
+    List<LogPlan> planAll(DeliveryLog log, {List<CustomerModel>? existing}) {
+      final plans = [
+        for (final c in log.customers)
+          DeliveryLog.plan(
+            c,
+            existing: existing ?? const [],
+            savedDeliveries: const {},
+            invoicedMonths: const {},
+            today: today,
+          ),
+      ];
+      DeliveryLog.dropSharedPhones(plans);
+      return plans;
+    }
+
+    test('different names with one mobile: both imported, none merged', () {
+      final log = DeliveryLog.read([
+        ['Date', 'Ramesh', 'Suresh', 'Mahesh'],
+        ['Mobile', '9876500001', '9876500001', '9876500003'],
+        ['2026-11-01', 1, 0.5, 2],
+        ['2026-11-02', 1.5, 0.5, 2],
+        ['2026-11-03', 1, '', 2],
+      ])!;
+      expect(log.customers, hasLength(3));
+      expect(log.customers.every((c) => c.problems.isEmpty), isTrue);
+
+      final plans = planAll(log);
+      expect(plans.every((p) => p.conflicts.isEmpty), isTrue);
+      expect(plans.every((p) => p.newCustomer != null), isTrue);
+
+      // Names and quantities exactly as in the sheet.
+      expect(plans[0].newCustomer!['name'], 'Ramesh');
+      expect(plans[1].newCustomer!['name'], 'Suresh');
+      expect(plans[0].deliveriesToCreate,
+          {'2026-11-01': 1000, '2026-11-02': 1500, '2026-11-03': 1000});
+      expect(plans[1].deliveriesToCreate,
+          {'2026-11-01': 500, '2026-11-02': 500});
+
+      // The shared number is used by neither, and never invented.
+      for (final p in plans.take(2)) {
+        expect(p.newCustomer!['phone'], '');
+        expect(p.newCustomer!['status'], 'incomplete');
+        expect(p.newCustomer!['dailyQuantityMl'], 0);
+        expect(p.newCustomer!['ratePaise'], 0);
+        expect(p.warnings.single, contains('9876500001'));
+      }
+      // A unique number is kept.
+      expect(plans[2].newCustomer!['phone'], '9876500003');
+      expect(plans[2].warnings, isEmpty);
+    });
+
+    test('rows layout: a name repeated in one month stays two customers', () {
+      final log = DeliveryLog.read([
+        ['Date', '01/11/2026', '02/11/2026', '03/11/2026', 'Mobile'],
+        ['Sunita', 1, 1, 1, '9876500010'],
+        ['Sunita', 0.5, 0.5, '', '9876500010'],
+        ['Anil', 2, 2, 2, ''],
+      ]);
+      expect(log, isNotNull);
+      final names = log!.customers.map((c) => c.name).toList();
+      expect(names, ['Sunita', 'Sunita (2)', 'Anil']);
+
+      final plans = planAll(log);
+      expect(plans.every((p) => p.conflicts.isEmpty), isTrue);
+      expect(plans[0].newCustomer!['phone'], '');
+      expect(plans[1].newCustomer!['phone'], '');
+      expect(plans[1].deliveriesToCreate.values.toList(), [500, 500]);
+      // Missing mobile: imported incomplete, no warning needed.
+      expect(plans[2].newCustomer!['phone'], '');
+      expect(plans[2].newCustomer!['status'], 'incomplete');
+    });
+
+    test('customer list layout: shared, missing and invalid mobiles', () {
+      final log = DeliveryLog.readWorkbook({
+        'List': [
+          ['Customer Name', 'Mobile No', 'Address', 'Date'],
+          ['Kavita', '9876500020', 'Lane 1', '01/11/2026'],
+          ['Pooja', '9876500020', 'Lane 2', '01/11/2026'],
+          ['Nilesh', '', 'Lane 3', '02/11/2026'],
+          ['Vijay', '12345', 'Lane 4', '03/11/2026'],
+        ],
+      })!;
+      expect(log.customers, hasLength(4));
+      expect(log.customers.every((c) => c.problems.isEmpty), isTrue);
+      expect(log.customers[3].warnings.single, contains('12345'));
+
+      final plans = planAll(log);
+      expect(plans.every((p) => p.conflicts.isEmpty), isTrue);
+      expect(plans.every((p) => p.newCustomer!['phone'] == ''), isTrue);
+      expect(plans[0].newCustomer!['address'], 'Lane 1');
+      expect(plans[1].newCustomer!['deliveryStartDate'], '2026-11-01');
+    });
+
+    test('73 customers, 19 with a shared mobile: all 73 importable', () {
+      final names = [for (int i = 1; i <= 73; i++) 'Customer $i'];
+      // 54 unique numbers, then 19 customers reusing earlier ones.
+      final phones = [
+        for (int i = 0; i < 54; i++) '98765${(i + 10000).toString()}',
+        for (int i = 0; i < 19; i++) '98765${(i + 10000).toString()}',
+      ];
+      final log = DeliveryLog.readWorkbook({
+        'Nov': month(2026, 11, names, phones: phones, days: 5),
+      })!;
+      expect(log.customers, hasLength(73));
+
+      final plans = planAll(log);
+      expect(plans.where((p) => p.conflicts.isEmpty), hasLength(73));
+      expect(plans.where((p) => p.hasChanges), hasLength(73));
+      // 19 numbers are shared by two customers each: 38 without a mobile.
+      expect(
+        plans.where((p) => p.newCustomer!['phone'] == ''),
+        hasLength(38),
+      );
+      expect(plans.where((p) => p.warnings.isNotEmpty), hasLength(38));
+      // Every day and litre is kept.
+      expect(
+        plans.every((p) => p.deliveriesToCreate.length == 5),
+        isTrue,
+      );
+    });
+
+    test('same name and mobile as a saved customer: still the same one', () {
+      final log = DeliveryLog.read([
+        ['Date', 'Ram'],
+        ['Mobile', '9876500001'],
+        ['2026-11-01', 1],
+        ['2026-11-02', 1],
+        ['2026-11-03', 1],
+      ])!;
+      final plans = planAll(log, existing: [
+        CustomerModel.fromMap('c1', {
+          'name': 'Ram', 'phone': '9876500001', 'status': 'active',
+          'deliveryStartDate': '2026-11-01',
+        }),
+      ]);
+      expect(plans.single.customerId, 'c1');
+      expect(plans.single.newCustomer, isNull);
+      expect(plans.single.warnings, isEmpty);
+    });
+
+    test('re-importing the same file: no new customers, no new days', () {
+      List<List<dynamic>> file() => [
+            ['Date', 'Ramesh', 'Suresh', 'Nilesh'],
+            ['Mobile', '9876500001', '9876500001', ''],
+            ['2026-11-01', 1, 0.5, 2],
+            ['2026-11-02', 1.5, 0.5, 2],
+            ['2026-11-03', 1, '', 2],
+          ];
+
+      // First import.
+      final first = planAll(DeliveryLog.read(file())!);
+      expect(first.every((p) => p.newCustomer != null), isTrue);
+
+      // What the first import saved (ids as Firestore would give).
+      final saved = <CustomerModel>[];
+      final savedDays = <String, Map<String, int>>{};
+      for (int i = 0; i < first.length; i++) {
+        final id = 'id$i';
+        saved.add(CustomerModel.fromMap(id, {
+          ...first[i].newCustomer!,
+          'deliveryStartDate': first[i].newCustomer!['deliveryStartDate'],
+        }));
+        // As saved: milk days, and sheet days with no milk as 0.
+        savedDays[id] = {
+          ...first[i].deliveriesToCreate,
+          for (final d in first[i].noMilkToCreate) d: 0,
+        };
+      }
+
+      // Same file again.
+      final log = DeliveryLog.read(file())!;
+      final again = [
+        for (final c in log.customers)
+          DeliveryLog.plan(
+            c,
+            existing: saved,
+            savedDeliveries: savedDays,
+            invoicedMonths: const {},
+            today: today,
+          ),
+      ];
+      DeliveryLog.dropSharedPhones(again);
+
+      expect(again.every((p) => p.conflicts.isEmpty), isTrue);
+      expect(again.map((p) => p.customerId), ['id0', 'id1', 'id2']);
+      expect(again.every((p) => p.newCustomer == null), isTrue);
+      expect(again.every((p) => p.deliveriesToCreate.isEmpty), isTrue);
+      expect(again.map((p) => p.skippedDeliveries), [3, 2, 3]);
+      expect(again.every((p) => p.noMilkToCreate.isEmpty), isTrue);
+      // Suresh's blank day is never saved unless the owner chooses so.
+      expect(again[1].blankToCreate, {'2026-11-03'});
+      // The shared number is still not given to either of them.
+      expect(again[0].fieldUpdates.containsKey('phone'), isFalse);
+      expect(again[1].fieldUpdates.containsKey('phone'), isFalse);
+      // Only the import links are new.
+      expect(again.every((p) => p.hasChanges == p.linkToCreate), isTrue);
+    });
+
+    test('a shared mobile is not filled into a saved incomplete customer',
+        () {
+      final log = DeliveryLog.read([
+        ['Date', 'Asha', 'Usha'],
+        ['Mobile', '9876500030', '9876500030'],
+        ['2026-11-01', 1, 1],
+        ['2026-11-02', 1, 1],
+        ['2026-11-03', 1, 1],
+      ])!;
+      final plans = planAll(log, existing: [
+        CustomerModel.fromMap('a1', {
+          'name': 'Asha', 'phone': '', 'status': 'incomplete',
+          'deliveryStartDate': '2026-11-01',
+        }),
+      ]);
+      expect(plans[0].customerId, 'a1');
+      expect(plans[0].fieldUpdates.containsKey('phone'), isFalse);
+      expect(plans[0].deliveriesToCreate, hasLength(3));
+      expect(plans[1].newCustomer!['phone'], '');
+      expect(plans.every((p) => p.warnings.isNotEmpty), isTrue);
     });
   });
 }

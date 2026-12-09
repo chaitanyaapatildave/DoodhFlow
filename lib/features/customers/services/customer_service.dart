@@ -130,6 +130,31 @@ class CustomerService {
     return customers;
   }
 
+  /// Marks an incomplete customer (e.g. a duplicate made by an import)
+  /// as archived, only on the owner's explicit choice: nothing is
+  /// deleted, its deliveries stay, but it is no longer billed, routed or
+  /// matched by later imports. Returns false when it is not incomplete.
+  Future<bool> archiveIncomplete(String customerId) async {
+    final ref = _customers.doc(customerId);
+    final invoices = await ref.parent.parent!
+        .collection('invoices')
+        .where('customerId', isEqualTo: customerId)
+        .limit(1)
+        .get(const GetOptions(source: Source.server));
+    if (invoices.docs.isNotEmpty) {
+      throw StateError('This customer has an invoice and cannot be archived.');
+    }
+    return _db.runTransaction((t) async {
+      final doc = await t.get(ref);
+      if (doc.data()?['status'] != 'incomplete') return false;
+      t.update(ref, {
+        'status': 'archived',
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      return true;
+    });
+  }
+
   // ==========================================
   // 5. GET CUSTOMER BY ID
   // ==========================================
@@ -388,10 +413,12 @@ class CustomerService {
         throw StateError('Customer not found.');
       }
 
-      // An imported customer is completed only with a mobile number.
-      if (old['status'] == 'incomplete' &&
+      // A mobile is optional for an active customer (business
+      // management and billing); if given it must be valid. Customer
+      // login is linked separately, only for a verified unique mobile.
+      if (phone.trim().isNotEmpty &&
           !RegExp(r'^[6-9][0-9]{9}$').hasMatch(phone.trim())) {
-        throw StateError('Enter the mobile number to complete this customer.');
+        throw StateError('Enter a valid mobile number.');
       }
 
       // DETECT DELIVERY SETTINGS CHANGES

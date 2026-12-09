@@ -39,7 +39,8 @@ class CustomerRegistrationScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tr('Grow your business'),
+                  Text(
+                    tr('Grow your business'),
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
@@ -47,7 +48,8 @@ class CustomerRegistrationScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 10),
-                  Text(tr('Choose how to register customers.'),
+                  Text(
+                    tr('Choose how to register customers.'),
                     style: TextStyle(color: Color(0xFFDBEAFE)),
                   ),
                 ],

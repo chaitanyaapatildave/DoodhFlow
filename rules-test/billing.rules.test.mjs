@@ -275,3 +275,12 @@ describe('manual payments', () => {
     await assertSucceeds(owner().doc(`${B}/invoices/customer_001_${PAST}`).get());
   });
 });
+
+describe('archived customers', () => {
+  test('an archived customer cannot be invoiced', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(`${B}/customers/customer_001`).update({ status: 'archived' });
+    });
+    await assertFails(owner().doc(`${B}/invoices/customer_001_${PAST}`).set(invoiceData()));
+  });
+});

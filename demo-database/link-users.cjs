@@ -103,6 +103,38 @@ async function linkUsers() {
             );
         }
 
+        // A customer login is linked only to a completed customer whose
+        // mobile is valid and used by no other customer (imported
+        // customers may still be incomplete or share a number).
+        if (account.role === "customer") {
+            const customer = await businessRef
+                .collection("customers")
+                .doc(account.userId)
+                .get();
+            const phone = String(customer.data()?.phone || "").trim();
+
+            if (!customer.exists ||
+                customer.data().status !== "active" ||
+                !/^[6-9][0-9]{9}$/.test(phone)) {
+                throw new Error(
+                    "Customer " + account.userId +
+                    " is not active with a valid mobile number."
+                );
+            }
+
+            const samePhone = await businessRef
+                .collection("customers")
+                .where("phone", "==", phone)
+                .get();
+
+            if (samePhone.size > 1) {
+                throw new Error(
+                    "Mobile of customer " + account.userId +
+                    " is used by another customer."
+                );
+            }
+        }
+
         if (data.authLinked &&
             data.authUid !== user.uid) {
             throw new Error(

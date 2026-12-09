@@ -117,14 +117,9 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
 
                 const SizedBox(height: 8),
 
-                Text('Customer ID: ${customer.id}'),
-
                 const SizedBox(height: 24),
 
-                profileRow(
-                  'Mobile Number',
-                  customer.phone.isEmpty ? 'Not available' : customer.phone,
-                ),
+                profileRow('Mobile Number', customer.phoneLabel),
 
                 profileRow('Address', customer.address),
 
@@ -132,16 +127,15 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
 
                 profileRow('Milk Type', customer.productId),
 
-                profileRow('Daily Quantity', '${customer.dailyLitres} L'),
+                profileRow('Daily Quantity', customer.quantityLabel),
 
-                profileRow(
-                  'Milk Rate',
-                  '₹${customer.rate.toStringAsFixed(2)}/L',
-                ),
+                profileRow('Milk Rate', customer.rateLabel),
 
                 profileRow(
                   'Estimated Daily Amount',
-                  '₹${customer.dailyAmount.toStringAsFixed(2)}',
+                  customer.ratePaise > 0 && customer.dailyQuantityMl > 0
+                      ? '₹${customer.dailyAmount.toStringAsFixed(2)}'
+                      : 'Not available',
                 ),
 
                 profileRow('Delivery Staff ID', customer.milkmanId),
@@ -159,12 +153,68 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                     child: Text(tr('Close')),
                   ),
                 ),
+
+                // Only on the owner's explicit choice: an import
+                // duplicate is archived, never deleted or merged.
+                if (customer.isIncomplete) ...[
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.archive_outlined),
+                      label: Text(tr('Archive as duplicate')),
+                      onPressed: () => archiveDuplicate(context, customer),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
         );
       },
     );
+  }
+
+  Future<void> archiveDuplicate(
+    BuildContext sheetContext,
+    CustomerModel customer,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr('Archive as duplicate?')),
+        content: Text(
+          '"${customer.name}" (${customer.phoneLabel}) will no longer be '
+          'billed, put on routes or matched by Excel imports. Nothing is '
+          'deleted: its saved deliveries stay. Only archive it if the same '
+          'person is saved as another customer.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(tr('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(tr('Archive')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final done = await _service.archiveIncomplete(customer.id);
+    if (!mounted) return;
+    if (sheetContext.mounted) Navigator.pop(sheetContext);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          done
+              ? tr('Customer archived')
+              : tr('Only an incomplete customer can be archived'),
+        ),
+      ),
+    );
+    await loadCustomers();
   }
 
   Widget profileRow(String label, String value) {
@@ -231,7 +281,8 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
       backgroundColor: AppTheme.background,
 
       appBar: AppBar(
-        title: Text(tr('Customers'),
+        title: Text(
+          tr('Customers'),
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
 
@@ -308,14 +359,15 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr('Total Customers'),
+                Text(
+                  tr('Total Customers'),
                   style: TextStyle(color: Color(0xFFDBEAFE)),
                 ),
 
                 const SizedBox(height: 8),
 
                 Text(
-                  '${_customers.length}',
+                  '${_customers.where((c) => !c.isArchived).length}',
                   style: const TextStyle(
                     fontSize: 38,
                     fontWeight: FontWeight.w800,
@@ -455,7 +507,9 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                         const SizedBox(height: 5),
 
                         Text(
-                          customer.area.isEmpty ? customer.id : customer.area,
+                          customer.area.isEmpty
+                              ? customer.phoneLabel
+                              : '${customer.phoneLabel} · ${customer.area}',
 
                           style: const TextStyle(
                             color: AppTheme.secondaryText,
@@ -501,13 +555,18 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
 
                   const SizedBox(width: 6),
 
-                  Text('${customer.dailyLitres} L/day'),
+                  Text(customer.quantityLabel),
 
                   const Spacer(),
 
                   Text(
-                    '₹${customer.rate.toStringAsFixed(2)}/L',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    customer.rateLabel,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: customer.ratePaise > 0
+                          ? null
+                          : AppTheme.secondaryText,
+                    ),
                   ),
                 ],
               ),

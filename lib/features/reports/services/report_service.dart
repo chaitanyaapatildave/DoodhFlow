@@ -122,6 +122,22 @@ class ReportService {
   // PURE (unit-tested)
   // =====================================
 
+  /// Deliveries of archived customers are kept but never reported.
+  static List<DeliveryModel> withoutArchived(
+    List<CustomerModel> customers,
+    List<DeliveryModel> deliveries,
+  ) {
+    final archived = {
+      for (final c in customers)
+        if (c.isArchived) c.id,
+    };
+    if (archived.isEmpty) return deliveries;
+    return [
+      for (final d in deliveries)
+        if (!archived.contains(d.customerId)) d,
+    ];
+  }
+
   static MonthlyReport build({
     required int year,
     required int month,
@@ -130,6 +146,7 @@ class ReportService {
     required List<InvoiceModel> allInvoices,
     required List<PaymentModel> payments,
   }) {
+    deliveries = withoutArchived(customers, deliveries);
     final period = BillingService.formatPeriod(year, month);
     final byId = {for (final c in customers) c.id: c};
 
@@ -217,6 +234,7 @@ class ReportService {
     Map<String, String> productNames = const {},
     Map<String, String> milkmanNames = const {},
   }) {
+    deliveries = withoutArchived(customers, deliveries);
     final period = BillingService.formatPeriod(year, month);
     final byId = {for (final c in customers) c.id: c};
 
@@ -331,6 +349,7 @@ class ReportService {
     Map<String, String> productNames = const {},
     Map<String, String> milkmanNames = const {},
   }) {
+    deliveries = withoutArchived(customers, deliveries);
     final rows = customerRows(
       year: year,
       month: month,

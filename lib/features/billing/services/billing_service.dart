@@ -168,6 +168,12 @@ class BillingService {
       }
     }
 
+    // A delivered day without a confirmed rate (for example imported
+    // history not yet priced) never becomes a zero-value bill line.
+    if (delivered.any((d) => d.deliveredQuantityMl > 0 && d.ratePaise <= 0)) {
+      throw StateError('Some delivered days have no rate yet.');
+    }
+
     final deliveredQuantityMl = delivered.fold<int>(
       0,
       (total, delivery) => total + delivery.deliveredQuantityMl,

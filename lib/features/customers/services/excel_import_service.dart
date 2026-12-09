@@ -24,42 +24,125 @@ class ExcelImportService {
   /// Exact header names per field, after [_key] normalisation.
   static const _exact = <String, List<String>>{
     'name': [
-      'name', 'customername', 'customer', 'fullname', 'custname', 'naam',
-      'नाव', 'नाम', 'ग्राहक', 'ग्राहकाचेनाव', 'ग्राहककानाम',
+      'name',
+      'customername',
+      'customer',
+      'fullname',
+      'custname',
+      'naam',
+      'नाव',
+      'नाम',
+      'ग्राहक',
+      'ग्राहकाचेनाव',
+      'ग्राहककानाम',
     ],
     'phone': [
-      'phone', 'mobile', 'mobileno', 'mobilenumber', 'phoneno',
-      'phonenumber', 'contact', 'contactno', 'contactnumber', 'mob', 'mobno',
-      'whatsapp', 'whatsappno', 'मोबाईल', 'मोबाइल', 'फोन', 'फ़ोन',
-      'मोबाईलनंबर', 'मोबाइलनंबर',
+      'phone',
+      'mobile',
+      'mobileno',
+      'mobilenumber',
+      'phoneno',
+      'phonenumber',
+      'contact',
+      'contactno',
+      'contactnumber',
+      'mob',
+      'mobno',
+      'whatsapp',
+      'whatsappno',
+      'मोबाईल',
+      'मोबाइल',
+      'फोन',
+      'फ़ोन',
+      'मोबाईलनंबर',
+      'मोबाइलनंबर',
     ],
     'address': [
-      'address', 'addr', 'fulladdress', 'houseaddress', 'पत्ता', 'पता',
+      'address',
+      'addr',
+      'fulladdress',
+      'houseaddress',
+      'पत्ता',
+      'पता',
     ],
     'area': [
-      'area', 'locality', 'location', 'village', 'gaon', 'colony', 'society',
-      'route', 'line', 'विभाग', 'परिसर', 'गाव', 'गांव', 'क्षेत्र', 'इलाका',
+      'area',
+      'locality',
+      'location',
+      'village',
+      'gaon',
+      'colony',
+      'society',
+      'route',
+      'line',
+      'विभाग',
+      'परिसर',
+      'गाव',
+      'गांव',
+      'क्षेत्र',
+      'इलाका',
     ],
     'productId': [
-      'productid', 'product', 'milk', 'milktype', 'milkproduct', 'type',
-      'item', 'दूधप्रकार', 'दूध', 'प्रकार',
+      'productid',
+      'product',
+      'milk',
+      'milktype',
+      'milkproduct',
+      'type',
+      'item',
+      'दूधप्रकार',
+      'दूध',
+      'प्रकार',
     ],
     'quantityLitres': [
-      'quantitylitres', 'quantity', 'qty', 'litres', 'liters', 'litre',
-      'liter', 'ltr', 'dailyquantity', 'dailyqty', 'milkquantity',
-      'प्रमाण', 'लिटर', 'मात्रा',
+      'quantitylitres',
+      'quantity',
+      'qty',
+      'litres',
+      'liters',
+      'litre',
+      'liter',
+      'ltr',
+      'dailyquantity',
+      'dailyqty',
+      'milkquantity',
+      'प्रमाण',
+      'लिटर',
+      'मात्रा',
     ],
     'rateRupees': [
-      'raterupees', 'rate', 'price', 'rateperlitre', 'priceperlitre',
-      'दर', 'भाव', 'किंमत', 'कीमत',
+      'raterupees',
+      'rate',
+      'price',
+      'rateperlitre',
+      'priceperlitre',
+      'दर',
+      'भाव',
+      'किंमत',
+      'कीमत',
     ],
     'milkmanId': [
-      'milkmanid', 'milkman', 'deliveryboy', 'deliverystaff', 'staff',
-      'deliveryperson', 'delivery', 'दूधवाला', 'दूधवाले',
+      'milkmanid',
+      'milkman',
+      'deliveryboy',
+      'deliverystaff',
+      'staff',
+      'deliveryperson',
+      'delivery',
+      'दूधवाला',
+      'दूधवाले',
     ],
     'deliveryStartDate': [
-      'deliverystartdate', 'startdate', 'start', 'from', 'fromdate', 'date',
-      'joiningdate', 'सुरुवात', 'तारीख', 'दिनांक',
+      'deliverystartdate',
+      'startdate',
+      'start',
+      'from',
+      'fromdate',
+      'date',
+      'joiningdate',
+      'सुरुवात',
+      'तारीख',
+      'दिनांक',
     ],
     'language': ['language', 'lang', 'भाषा'],
   };
@@ -79,9 +162,10 @@ class ExcelImportService {
     MapEntry('name', ['name', 'नाव', 'नाम']),
   ];
 
-  static String _key(String header) => header
-      .toLowerCase()
-      .replaceAll(RegExp(r'[\s_\-\.\/\\\(\)\[\]:#*,]+'), '');
+  static String _key(String header) => header.toLowerCase().replaceAll(
+    RegExp(r'[\s_\-\.\/\\\(\)\[\]:#*,]+'),
+    '',
+  );
 
   String cellText(dynamic value) {
     if (value == null) return '';
@@ -119,9 +203,7 @@ class ExcelImportService {
       throw const FormatException('No sheets found.');
     }
 
-    return {
-      for (final e in workbook.tables.entries) e.key: e.value.rows,
-    };
+    return {for (final e in workbook.tables.entries) e.key: e.value.rows};
   }
 
   /// Field -> column index for one candidate header row.
@@ -192,8 +274,9 @@ class ExcelImportService {
 
       for (final header in headers) {
         final index = columns[header];
-        record[header] =
-            index != null && index < row.length ? cellText(row[index]) : '';
+        record[header] = index != null && index < row.length
+            ? cellText(row[index])
+            : '';
       }
 
       records.add(record);
@@ -216,7 +299,15 @@ class ExcelImportService {
 
   static const _productWords = <String, List<String>>{
     'cow': ['cow', 'गाय', 'गायीचे', 'gai'],
-    'buffalo': ['buffalo', 'buff', 'म्हैस', 'म्हशीचे', 'भैंस', 'bhains', 'mhais'],
+    'buffalo': [
+      'buffalo',
+      'buff',
+      'म्हैस',
+      'म्हशीचे',
+      'भैंस',
+      'bhains',
+      'mhais',
+    ],
   };
 
   static String? _number(String text) {
@@ -244,10 +335,11 @@ class ExcelImportService {
     final serial = int.tryParse(t);
     if (serial != null) {
       if (serial < 20000 || serial > 80000) return null;
-      return DateTime.utc(1899, 12, 30)
-          .add(Duration(days: serial))
-          .toIso8601String()
-          .substring(0, 10);
+      return DateTime.utc(
+        1899,
+        12,
+        30,
+      ).add(Duration(days: serial)).toIso8601String().substring(0, 10);
     }
 
     var m = RegExp(r'^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})').firstMatch(t);
@@ -374,9 +466,17 @@ class ExcelImportService {
     final language = lang.isEmpty
         ? 'en'
         : {
-            'mr': 'mr', 'marathi': 'mr', 'मराठी': 'mr',
-            'hi': 'hi', 'hindi': 'hi', 'हिंदी': 'hi', 'हिन्दी': 'hi',
-            'en': 'en', 'english': 'en', 'इंग्रजी': 'en', 'अंग्रेजी': 'en',
+            'mr': 'mr',
+            'marathi': 'mr',
+            'मराठी': 'mr',
+            'hi': 'hi',
+            'hindi': 'hi',
+            'हिंदी': 'hi',
+            'हिन्दी': 'hi',
+            'en': 'en',
+            'english': 'en',
+            'इंग्रजी': 'en',
+            'अंग्रेजी': 'en',
           }[lang];
     if (language == null) return 'Invalid language';
     row['language'] = language;

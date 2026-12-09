@@ -56,7 +56,27 @@ class _DeliveryCalendarScreenState extends State<DeliveryCalendarScreen> {
   @override
   void initState() {
     super.initState();
-    loadCalendar();
+    openLatestMonth();
+  }
+
+  /// Opens on this month, or, when it has no records, on the latest
+  /// month that has some (for example history imported from Excel).
+  Future<void> openLatestMonth() async {
+    await loadCalendar();
+    if (!mounted || _records.isNotEmpty || _error != null) return;
+    try {
+      final latest = await _service.latestDeliveryMonth(widget.customer.id);
+      if (!mounted || latest == null || latest == _month) return;
+      final now = DateTime.now();
+      if (latest.isAfter(DateTime(now.year, now.month))) return;
+      setState(() {
+        _month = latest;
+        _selectedDay = 1;
+      });
+      await loadCalendar();
+    } catch (e) {
+      debugPrint('Calendar month lookup error: $e');
+    }
   }
 
   // LOAD MONTHLY FIREBASE RECORDS
