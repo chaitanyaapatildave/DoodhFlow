@@ -170,8 +170,11 @@ service cloud.firestore {
 
         && validCustomerDetails(businessId)
 
+        // A mobile is optional for business management and billing.
+        // Customer login is linked only by the Admin SDK, and only for a
+        // valid, unique mobile; these rules never create a login.
         && d.phone is string
-        && d.phone.matches('^[6-9][0-9]{9}$')
+        && (d.phone == '' || d.phone.matches('^[6-9][0-9]{9}$'))
 
         && d.businessId == businessId
         && d.status == 'active'
@@ -220,8 +223,21 @@ service cloud.firestore {
             /databases/$(database)/documents/businesses/$(businessId)/milkmen/$(d.milkmanId)
           ))
 
+        // No daily quantity: an incomplete customer is never on a route.
         && d.dailyQuantityMl == 0
-        && d.ratePaise == 0
+
+        // Billing details are optional, but a rate needs the milk type
+        // and delivery person it applies to. No mobile is needed to bill.
+        && (
+          d.ratePaise == 0
+          || (
+            d.ratePaise is int
+            && d.ratePaise > 0
+            && d.ratePaise <= 100000
+            && d.productId != ''
+            && d.milkmanId != ''
+          )
+        )
         && d.status == 'incomplete';
     }
 
@@ -254,12 +270,16 @@ service cloud.firestore {
 
       return old.status == 'incomplete'
         && changed.hasOnly([
-          'name', 'phone', 'address', 'area', 'language', 'updatedAt'
+          'name', 'phone', 'address', 'area', 'language',
+          'productId', 'milkmanId', 'ratePaise', 'updatedAt'
         ])
         && validIncompleteDetails(businessId)
         && (old.phone == '' || d.phone != '')
         && (old.address == '' || d.address != '')
         && (old.area == '' || d.area != '')
+        && (old.productId == '' || d.productId != '')
+        && (old.milkmanId == '' || d.milkmanId != '')
+        && (old.ratePaise == 0 || d.ratePaise > 0)
         && d.updatedAt == request.time;
     }
 
@@ -287,11 +307,10 @@ service cloud.firestore {
 
         && validCustomerDetails(businessId)
 
-        // Completing an imported profile needs a real mobile number too.
-        && (
-          resource.data.status != 'incomplete'
-          || (d.phone is string && d.phone.matches('^[6-9][0-9]{9}$'))
-        )
+        // Activating an imported profile needs complete operational
+        // details (above) but no mobile: empty or a valid number.
+        && d.phone is string
+        && (d.phone == '' || d.phone.matches('^[6-9][0-9]{9}$'))
 
         && (
           !changed.hasAny(['phone'])
@@ -519,7 +538,43 @@ service cloud.firestore {
           && (
             (validCustomerUpdate(businessId) && validSettingsUpdate())
             || validIncompleteUpdate(businessId)
+            || archiveIncomplete()
           );
+
+        // An incomplete customer (e.g. an import duplicate) is archived
+        // only by the owner: status alone changes, nothing is deleted.
+        // Never an invoiced customer: no invoice may exist for any month
+        // from its delivery start (invoices need deliveries, which start
+        // there) to now. Checked for up to 7 months; an older customer
+        // cannot be archived from the app.
+        function archiveIncomplete() {
+          let start = resource.data.deliveryStartDate;
+          let y = int(start[0:4]);
+          let m = int(start[5:7]);
+          return resource.data.status == 'incomplete'
+            && request.resource.data.status == 'archived'
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'updatedAt'])
+            && request.resource.data.updatedAt == request.time
+            && thisMonthIST() <= monthAfter(y, m, 6)
+            && !invoiced(monthAfter(y, m, 0))
+            && !invoiced(monthAfter(y, m, 1))
+            && !invoiced(monthAfter(y, m, 2))
+            && !invoiced(monthAfter(y, m, 3))
+            && !invoiced(monthAfter(y, m, 4))
+            && !invoiced(monthAfter(y, m, 5))
+            && !invoiced(monthAfter(y, m, 6));
+        }
+
+        // 'YYYY-MM' of k months after year y, month m.
+        function monthAfter(y, m, k) {
+          let t = m - 1 + k;
+          return string(y + int((t - t % 12) / 12)) + '-' + twoDigits(t % 12 + 1);
+        }
+
+        function invoiced(month) {
+          return exists(/databases/$(database)/documents/businesses/$(businessId)/invoices/$(customerId + '_' + month));
+        }
 
         allow delete: if false;
         // CUSTOMER RATE HISTORY: immutable, coupled to parent write.
@@ -607,6 +662,32 @@ service cloud.firestore {
           allow create: if isOwner(businessId) && validHistoryCreate();
           allow update, delete: if false;
         }
+      }
+
+      // ========================================
+      // IMPORT LINKS: Excel column -> customer.
+      // Created with the customer it points to (same batch), by the
+      // owner only; never changed or deleted, so a later upload always
+      // finds the same customer and never makes a duplicate.
+      // ========================================
+
+      match /importLinks/{key} {
+        allow read: if isOwner(businessId);
+
+        allow create: if isOwner(businessId)
+          && key.matches('^n_[0-9a-f]{2,800}$')
+          && request.resource.data.keys().hasAll(['customerId', 'sheetName', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['customerId', 'sheetName', 'createdAt'])
+          && request.resource.data.customerId is string
+          && request.resource.data.customerId.matches('^[A-Za-z0-9_-]{1,128}$')
+          && request.resource.data.sheetName is string
+          && request.resource.data.sheetName.size() <= 100
+          && request.resource.data.createdAt == request.time
+          && existsAfter(
+            /databases/$(database)/documents/businesses/$(businessId)/customers/$(request.resource.data.customerId)
+          );
+
+        allow update, delete: if false;
       }
 
       // ========================================
@@ -803,7 +884,7 @@ service cloud.firestore {
           ];
 
           return d.keys().hasAll(fields)
-            && d.keys().hasOnly(fields)
+            && d.keys().hasOnly(fields.concat(['pricedAt']))
             && d.source == 'excel_import'
 
             && d.customerId is string
@@ -821,13 +902,36 @@ service cloud.firestore {
             && d.productId == customer.productId
             && d.milkmanId == customer.milkmanId
 
-            && d.deliveredQuantityMl is int
-            && d.deliveredQuantityMl > 0
-            && d.deliveredQuantityMl <= 100000
-            && d.scheduledQuantityMl == d.deliveredQuantityMl
-
-            && d.ratePaise == 0
-            && d.status == 'delivered'
+            && (
+              (
+                d.status == 'delivered'
+                && d.deliveredQuantityMl is int
+                && d.deliveredQuantityMl > 0
+                && d.deliveredQuantityMl <= 100000
+                && d.scheduledQuantityMl == d.deliveredQuantityMl
+                && (
+                  // No rate yet: billing stays blocked for the day.
+                  (d.ratePaise == 0 && !('pricedAt' in d))
+                  // The owner-confirmed rate the customer was given.
+                  || (
+                    d.ratePaise is int
+                    && d.ratePaise > 0
+                    && d.ratePaise == customer.ratePaise
+                    && d.productId != ''
+                    && d.milkmanId != ''
+                    && d.pricedAt == request.time
+                  )
+                )
+              )
+              // A day the sheet records with no milk.
+              || (
+                d.status == 'missed'
+                && d.deliveredQuantityMl == 0
+                && d.scheduledQuantityMl == 0
+                && d.ratePaise == 0
+                && !('pricedAt' in d)
+              )
+            )
 
             && !exists(
               /databases/$(database)/documents/businesses/$(businessId)/invoices/$(d.customerId + '_' + d.date[0:7])
@@ -845,18 +949,28 @@ service cloud.firestore {
           let d = request.resource.data;
           let old = resource.data;
 
-          let customer = get(
+          let customer = getAfter(
             /databases/$(database)/documents/businesses/$(businessId)/customers/$(old.customerId)
           ).data;
 
           return old.source == 'excel_import'
+            && old.status == 'delivered'
             && old.ratePaise == 0
             && d.diff(old).affectedKeys()
               .hasOnly(['ratePaise', 'productId', 'milkmanId', 'pricedAt'])
             && d.ratePaise is int
             && d.ratePaise > 0
             && d.ratePaise <= 100000
-            && customer.status == 'active'
+            && (
+              customer.status == 'active'
+              || (
+                customer.status == 'incomplete'
+                && customer.productId != ''
+                && customer.milkmanId != ''
+                && customer.ratePaise is int
+                && customer.ratePaise > 0
+              )
+            )
             && d.productId == customer.productId
             && d.milkmanId == customer.milkmanId
             && !exists(
@@ -1319,6 +1433,10 @@ service cloud.firestore {
             && exists(
               /databases/$(database)/documents/businesses/$(businessId)/customers/$(d.customerId)
             )
+            // An archived customer is never billed.
+            && get(
+              /databases/$(database)/documents/businesses/$(businessId)/customers/$(d.customerId)
+            ).data.status != 'archived'
 
             && d.period is string
             && d.period.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')

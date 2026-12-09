@@ -35,6 +35,15 @@ class OwnerDashboardService {
       return doc.data()['status'] == 'active';
     }).length;
 
+    // Archived customers (and their kept deliveries) are not counted.
+    final archived = {
+      for (final doc in customers.docs)
+        if (doc.data()['status'] == 'archived') doc.id,
+    };
+    final liveDeliveries = deliveries.docs
+        .where((d) => !archived.contains(d.data()['customerId']))
+        .toList();
+
     int totalBilledPaise = 0;
     int totalPaidPaise = 0;
     int outstandingPaise = 0;
@@ -48,7 +57,7 @@ class OwnerDashboardService {
       outstandingPaise += _toInt(data['outstandingPaise']);
     }
 
-    for (final delivery in deliveries.docs) {
+    for (final delivery in liveDeliveries) {
       final data = delivery.data();
 
       if (data['status'] == 'delivered') {
@@ -59,10 +68,10 @@ class OwnerDashboardService {
     return DashboardSummary(
       businessName:
           businessDoc.data()?['businessName']?.toString() ?? 'DoodhFlow',
-      totalCustomers: customers.docs.length,
+      totalCustomers: customers.docs.length - archived.length,
       activeCustomers: activeCustomers,
       totalMilkmen: milkmen.docs.length,
-      totalDeliveries: deliveries.docs.length,
+      totalDeliveries: liveDeliveries.length,
       totalInvoices: invoices.docs.length,
       totalBilledPaise: totalBilledPaise,
       totalPaidPaise: totalPaidPaise,

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import '../models/customer_model.dart';
 
 /// One customer column of a delivery-log sheet.
@@ -31,9 +32,42 @@ class LogCustomer {
   /// yyyy-MM-dd -> delivered millilitres (only days with milk).
   final Map<String, int> deliveriesMl = {};
 
+  /// Dates whose cell is an explicit 0: the sheet says "no milk".
+  final Set<String> zeroDates = {};
+
+  /// Dates whose cell is blank, "-" or ".": the sheet does not say.
+  /// Never saved as "no milk" unless the owner chooses so on import.
+  final Set<String> blankDates = {};
+
   /// Cells that could not be read; the customer is not imported until
   /// they are fixed (nothing is guessed).
   final List<String> problems = [];
+
+  /// Notes that do not stop the import, e.g. a missing, invalid,
+  /// conflicting or shared mobile number. Such a customer is saved
+  /// incomplete, without a mobile, for the owner to correct.
+  final List<String> warnings = [];
+
+  /// Set once the sheet gave conflicting mobiles: none of them is used.
+  bool phoneRejected = false;
+
+  /// Drops the mobile (never guessed or invented) and notes why.
+  void rejectPhone(String why) {
+    phone = '';
+    phoneRejected = true;
+    warnings.add(why);
+  }
+
+  /// Uses [p] unless the sheet already gave another mobile.
+  void offerPhone(String p, String where) {
+    if (p.isEmpty || phoneRejected) return;
+    if (phone.isEmpty) {
+      phone = p;
+    } else if (phone != p) {
+      rejectPhone('Two mobile numbers ($phone$where and $p); '
+          'saved without a mobile');
+    }
+  }
 }
 
 /// One worksheet of an uploaded file.
@@ -98,10 +132,61 @@ class LogPlan {
   /// Reasons nothing is saved for this customer.
   final List<String> conflicts = [];
 
+  /// Notes that do not stop the import (see [LogCustomer.warnings]).
+  final List<String> warnings = [];
+
+  /// Sheet days with an explicit 0, from the delivery start date on, not
+  /// yet saved: saved as "missed" so billing can reconcile the month.
+  final Set<String> noMilkToCreate = {};
+
+  /// Blank or "." days, from the delivery start date on, not yet saved.
+  /// Saved as "missed" only when the owner explicitly chooses so on the
+  /// import screen; otherwise the month stays unreconciled (not billed)
+  /// until the owner records those days.
+  final Set<String> blankToCreate = {};
+
+  /// Set by the import service: imported days already saved without a
+  /// rate (not in an invoiced month), which a confirmed bulk rate prices.
+  final List<String> unpricedSaved = [];
+
+  /// Set by the import service: the bulk milk type, rate and delivery
+  /// person may be set for this customer (new, or saved incomplete with
+  /// none yet). Customers with their own settings keep them.
+  bool canSetBilling = false;
+
+  /// Set by the import service: a saved incomplete customer that already
+  /// has its own milk type, delivery person and rate. With the owner's
+  /// confirmed daily quantity it becomes active and keeps those settings.
+  bool canActivateOwn = false;
+
+  /// Set by the import service: today's delivery is already saved, so
+  /// new settings take effect from tomorrow (as the rules require).
+  bool deliveredToday = false;
+
+  /// Stable identity of the sheet column ([DeliveryLog.importKey]).
+  String importKey = '';
+
+  /// The column is matched for the first time: the import link that
+  /// keeps it on this customer is saved with it.
+  bool linkToCreate = false;
+
+  /// For a conflict the owner can resolve: the saved customers this
+  /// column may be. The owner picks one, or a new customer.
+  final List<CustomerModel> candidates = [];
+
   bool get hasChanges =>
       newCustomer != null ||
+      linkToCreate ||
       fieldUpdates.isNotEmpty ||
-      deliveriesToCreate.isNotEmpty;
+      deliveriesToCreate.isNotEmpty ||
+      noMilkToCreate.isNotEmpty;
+
+  /// What an import changes with the confirmed bulk settings and/or the
+  /// owner's choice to save blank cells as no-milk days.
+  bool hasChangesWith({required bool pricing, bool blanks = false}) =>
+      hasChanges ||
+      (pricing && (canSetBilling || canActivateOwn)) ||
+      (blanks && blankToCreate.isNotEmpty);
 }
 
 /// A sheet with dates down the first column, customer names as column
@@ -151,6 +236,23 @@ class DeliveryLog {
 
   static String _norm(String name) =>
       name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// Owner's choice for a conflict: the column is a new customer.
+  static const newCustomerChoice = '__new__';
+
+  /// Stable identity of a sheet column: its header name as written in
+  /// the sheet (namesakes are already told apart there, e.g. "s.patil
+  /// (2)"). Saved as an import link to the customer, so renaming the
+  /// customer or changing its mobile in the app never breaks the match.
+  /// A Firestore-safe document id: 'n_' + hex of the UTF-8 name.
+  static String importKey(String sheetName) {
+    final bytes = utf8.encode(_norm(sheetName));
+    final hex = StringBuffer('n_');
+    for (final b in bytes) {
+      hex.write(b.toRadixString(16).padLeft(2, '0'));
+    }
+    return hex.toString();
+  }
 
   static const _phoneKeys = [
     'phone', 'mobile', 'mobileno', 'mobilenumber', 'phoneno', 'phonenumber',
@@ -251,6 +353,28 @@ class DeliveryLog {
 
   /// Millilitres in a quantity cell: null for no delivery (blank, 0, -);
   /// throws [FormatException] for a cell that cannot be read.
+  /// Suggested daily quantity from the delivery history: the quantity
+  /// delivered on most days (ties: the larger). Null with no milk days.
+  /// Only a suggestion: the owner confirms or changes it on import.
+  static int? suggestedDailyMl(Map<String, int> deliveriesMl) {
+    final counts = <int, int>{};
+    for (final ml in deliveriesMl.values) {
+      if (ml > 0) counts[ml] = (counts[ml] ?? 0) + 1;
+    }
+    if (counts.isEmpty) return null;
+    final best = counts.entries.reduce((a, b) =>
+        b.value > a.value || (b.value == a.value && b.key > a.key) ? b : a);
+    return best.key;
+  }
+
+  /// The cell is an explicit zero quantity (0, "0", "0 L"), not blank.
+  static bool zeroCell(dynamic value) {
+    if (value is num) return value == 0;
+    final t = _text(value).toLowerCase();
+    final m = RegExp(r'^(\d+(?:\.\d+)?)\s*[a-zमिलीटर]*$').firstMatch(t);
+    return m != null && double.parse(m[1]!) == 0;
+  }
+
   static int? quantityMl(dynamic value) {
     if (value == null) return null;
 
@@ -369,7 +493,8 @@ class DeliveryLog {
         try {
           c.phone = phoneOf(d.phone);
         } on FormatException {
-          c.problems.add('Invalid mobile number "${d.phone}"');
+          c.rejectPhone('Invalid mobile number "${d.phone}"; '
+              'saved without a mobile');
         }
         c.address = d.address;
         c.area = d.area;
@@ -405,7 +530,13 @@ class DeliveryLog {
       );
       for (final e in same) {
         c.problems.addAll(e.problems);
-        if (c.phone.isEmpty) c.phone = e.phone;
+        for (final w in e.warnings) {
+          if (!c.warnings.contains(w)) c.warnings.add(w);
+        }
+        if (e.phoneRejected) c.phoneRejected = true;
+      }
+      for (final e in same) {
+        c.offerPhone(e.phone, ' in ${e.source}');
         if (e.startDate.isNotEmpty &&
             (c.startDate.isEmpty || e.startDate.compareTo(c.startDate) < 0)) {
           c.startDate = e.startDate;
@@ -430,6 +561,8 @@ class DeliveryLog {
         c.area = areas.single;
       }
       for (final e in same) {
+        c.zeroDates.addAll(e.zeroDates);
+        c.blankDates.addAll(e.blankDates);
         for (final d in e.deliveriesMl.entries) {
           final saved = c.deliveriesMl[d.key];
           if (saved == null) {
@@ -469,8 +602,9 @@ class DeliveryLog {
         if (sharesBlock(group)) {
           // Two columns of one month with no way to tell them apart.
           for (final a in group) {
-            a.problems.add(
-              'Same name as ${others(a)}, and no distinct mobile number',
+            a.warnings.add(
+              'Same name as ${others(a)}, and no distinct mobile number: '
+              'kept as a separate customer',
             );
           }
           merged.addAll(group);
@@ -482,9 +616,9 @@ class DeliveryLog {
 
       // Several mobiles: one customer per mobile number.
       for (final a in group.where((e) => e.phone.isEmpty)) {
-        a.problems.add(
+        a.warnings.add(
           'Same name as ${others(a)}, and no mobile number to tell '
-          'which customer this is',
+          'which customer this is: kept as a separate customer',
         );
         merged.add(a);
       }
@@ -492,8 +626,9 @@ class DeliveryLog {
         final same = group.where((e) => e.phone == p).toList();
         if (sharesBlock(same)) {
           for (final a in same) {
-            a.problems.add(
-              'Same name as ${others(a)}, and no distinct mobile number',
+            a.warnings.add(
+              'Same name as ${others(a)}, and no distinct mobile number: '
+              'kept as a separate customer',
             );
           }
           merged.addAll(same);
@@ -528,24 +663,18 @@ class DeliveryLog {
           final p = phoneOf(d.phone);
           if (p.isNotEmpty) phones.add(p);
         } on FormatException {
-          c.problems.add('Invalid mobile number "${d.phone}" in ${d.source}');
+          c.warnings.add('Invalid mobile number "${d.phone}" in ${d.source}; '
+              'not used');
         }
       }
 
       if (phones.length > 1) {
-        c.problems.add(
-          'Customer details have several mobile numbers for this name: '
-          '${phones.join(', ')}',
+        c.rejectPhone(
+          'Customer details have several mobile numbers for this name '
+          '(${phones.join(', ')}); saved without a mobile',
         );
       } else if (phones.length == 1) {
-        final p = phones.single;
-        if (c.phone.isEmpty) {
-          c.phone = p;
-        } else if (c.phone != p) {
-          c.problems.add(
-            'Mobile ${c.phone} under the name, $p in ${list.first.source}',
-          );
-        }
+        c.offerPhone(phones.single, '');
       }
 
       if (list.length == 1) {
@@ -689,15 +818,10 @@ class DeliveryLog {
           final value = cell(row, cu.column);
           if (kind == 'phone') {
             try {
-              final p = phoneOf(value);
-              if (p.isEmpty) continue;
-              if (cu.phone.isNotEmpty && cu.phone != p) {
-                cu.problems.add('Two mobile numbers: ${cu.phone} and $p');
-              } else {
-                cu.phone = p;
-              }
+              cu.offerPhone(phoneOf(value), '');
             } on FormatException {
-              cu.problems.add('Invalid mobile number "${_text(value)}"');
+              cu.rejectPhone('Invalid mobile number "${_text(value)}"; '
+                  'saved without a mobile');
             }
           } else if (kind == 'address') {
             if (_text(value).isNotEmpty) cu.address = _text(value);
@@ -744,7 +868,11 @@ class DeliveryLog {
               cu.problems.add('Unreadable quantity ${e.message} on $date');
               continue;
             }
-            if (ml == null) continue;
+            if (ml == null) {
+              (zeroCell(cell(row, cu.column)) ? cu.zeroDates : cu.blankDates)
+                  .add(date);
+              continue;
+            }
             if (repeated || cu.deliveriesMl.containsKey(date)) {
               cu.problems.add('Date $date appears more than once');
               continue;
@@ -916,9 +1044,10 @@ class DeliveryLog {
           if (_text(value).isEmpty) continue;
           if (e.value == 'phone') {
             try {
-              cu.phone = phoneOf(value);
+              cu.offerPhone(phoneOf(value), '');
             } on FormatException {
-              cu.problems.add('Invalid mobile number "${_text(value)}"');
+              cu.rejectPhone('Invalid mobile number "${_text(value)}"; '
+                  'saved without a mobile');
             }
           } else if (e.value == 'address') {
             cu.address = _text(value);
@@ -934,7 +1063,11 @@ class DeliveryLog {
             cu.problems.add('Unreadable quantity ${err.message} on ${e.value}');
             continue;
           }
-          if (ml == null) continue;
+          if (ml == null) {
+            (zeroCell(cell(row, e.key)) ? cu.zeroDates : cu.blankDates)
+                .add(e.value);
+            continue;
+          }
           cu.deliveriesMl[e.value] = ml;
           months.add(e.value.substring(0, 7));
         }
@@ -985,6 +1118,32 @@ class DeliveryLog {
     return dates;
   }
 
+  /// A mobile number that two or more sheet customers would save (as a
+  /// new customer or as a filled-in detail) is kept by none of them:
+  /// each is still imported, incomplete and without a mobile, with a
+  /// warning. Different names are never merged because of a mobile.
+  static void dropSharedPhones(List<LogPlan> plans) {
+    String phoneOf(LogPlan p) =>
+        (p.newCustomer?['phone'] as String?) ?? p.fieldUpdates['phone'] ?? '';
+
+    final count = <String, int>{};
+    for (final p in plans) {
+      final phone = phoneOf(p);
+      if (phone.isNotEmpty) count[phone] = (count[phone] ?? 0) + 1;
+    }
+
+    for (final p in plans) {
+      final phone = phoneOf(p);
+      if ((count[phone] ?? 0) < 2) continue;
+      p.newCustomer?['phone'] = '';
+      p.fieldUpdates.remove('phone');
+      p.warnings.add(
+        'Mobile $phone is used by ${count[phone]} customers in this file; '
+        'saved without a mobile. Add the correct number in Edit Customer.',
+      );
+    }
+  }
+
   /// Works out what an upload changes for [c], comparing with what is
   /// already saved. Pure: nothing is written here.
   ///
@@ -996,50 +1155,136 @@ class DeliveryLog {
     required Map<String, Map<String, int>> savedDeliveries,
     required Set<String> invoicedMonths,
     required String today,
+    Map<String, String> links = const {},
+    String? resolvedTo,
   }) {
     final plan = LogPlan();
+    plan.importKey = importKey(c.name);
 
     if (c.name.trim().length < 2 || c.name.trim().length > 100) {
       plan.conflicts.add('Invalid customer name');
     }
     plan.conflicts.addAll(c.problems);
+    plan.warnings.addAll(c.warnings);
     if (plan.conflicts.isNotEmpty) return plan;
 
     // ---- Which customer is this? ----
+    // A shared mobile never makes two different names one customer: the
+    // mobile only confirms a customer whose name also matches.
     CustomerModel? match;
+    var phone = c.phone;
 
-    final byPhone = c.phone.isEmpty
-        ? const <CustomerModel>[]
-        : existing.where((e) => e.phone.trim() == c.phone).toList();
+    // 1. A column imported before stays on its customer (import link),
+    //    whatever the owner renamed it to or whichever mobile it has now.
+    // 2. Otherwise the owner's resolution of a conflict.
+    // 3. Otherwise name (and mobile). Archived duplicates and customers
+    //    linked to another column are never matched by name.
+    final linkedId = links[plan.importKey];
+    final linkedIds = links.values.toSet();
+    final pool = [
+      for (final e in existing)
+        if (e.status != 'archived' &&
+            (!linkedIds.contains(e.id) || e.id == linkedId))
+          e,
+    ];
+
     final byName =
-        existing.where((e) => _norm(e.name) == _norm(c.name)).toList();
+        pool.where((e) => _norm(e.name) == _norm(c.name)).toList();
+    final byPhone = phone.isEmpty
+        ? const <CustomerModel>[]
+        : existing.where((e) => e.phone.trim() == phone).toList();
+    final byPhoneAndName =
+        byPhone.where((e) => byName.contains(e)).toList();
 
-    if (byPhone.length > 1) {
-      plan.conflicts.add('Mobile ${c.phone} is saved for several customers');
-    } else if (byPhone.length == 1) {
-      match = byPhone.single;
-      if (_norm(match.name) != _norm(c.name)) {
-        plan.conflicts.add(
-          'Mobile ${c.phone} is saved for "${match.name}"',
+    void dropTakenPhone() {
+      final others = byPhone.where((e) => e.id != match?.id).toList();
+      if (phone.isNotEmpty && others.isNotEmpty) {
+        plan.warnings.add(
+          'Mobile $phone is already saved for '
+          '${others.map((e) => '"${e.name}"').join(', ')}; '
+          'saved without a mobile',
         );
+        phone = '';
       }
-    } else if (c.phone.isNotEmpty &&
-        byName.isNotEmpty &&
-        byName.every((e) => e.phone.trim().isNotEmpty)) {
-      // Same name, but every saved namesake has another valid mobile:
-      // this is a different customer.
-    } else if (byName.length > 1) {
-      plan.conflicts.add('Several customers are named "${c.name}"');
-    } else if (byName.length == 1) {
-      match = byName.single;
-      if (c.phone.isNotEmpty && match.phone.trim().isNotEmpty) {
-        plan.conflicts.add(
-          '"${c.name}" is saved with mobile ${match.phone}, '
-          'the sheet has ${c.phone}',
-        );
+    }
+
+    void needsChoice(String why) {
+      plan.conflicts.add('$why Choose the saved customer, or add a new '
+          'customer if this is a different person.');
+      plan.candidates.addAll(byName);
+    }
+
+    if (resolvedTo != null && resolvedTo != newCustomerChoice) {
+      // The owner's choice wins (also over a link it questioned).
+      final chosen = existing
+          .where((e) => e.id == resolvedTo && e.status != 'archived')
+          .toList();
+      if (chosen.isEmpty) {
+        plan.conflicts.add('The chosen customer is no longer available');
+      } else {
+        match = chosen.single;
+      }
+    } else if (linkedId != null && resolvedTo == null) {
+      final linked = existing.where((e) => e.id == linkedId).toList();
+      if (linked.isEmpty) {
+        plan.conflicts.add('The customer this column was imported as '
+            'is missing');
+      } else {
+        match = linked.single;
+        // A linked column is trusted, but never blindly: if the sheet's
+        // mobile differs from the saved one, the owner is told. For
+        // namesakes (columns may have been reordered, swapping "x" and
+        // "x (2)") the owner must confirm; differing saved milk on a
+        // day is a conflict anyway (checked below).
+        final saved = match.phone.trim();
+        if (phone.isNotEmpty && saved.isNotEmpty && saved != phone) {
+          String base(String n) =>
+              _norm(n).replaceFirst(RegExp(r' \(\d+\)$'), '');
+          final namesake = existing.any((e) =>
+              e.id != match!.id &&
+              e.status != 'archived' &&
+              base(e.name) == base(c.name));
+          if (namesake) {
+            plan.conflicts.add('"${c.name}" was imported as "${match.name}" '
+                '(mobile $saved), but the sheet has $phone. The columns may '
+                'have been reordered: check and choose.');
+            plan.candidates.addAll([
+              for (final e in existing)
+                if (e.status != 'archived' && base(e.name) == base(c.name)) e,
+            ]);
+          }
+          // Otherwise the saved mobile is kept, with a warning (below).
+        }
+      }
+    } else if (resolvedTo == newCustomerChoice) {
+      dropTakenPhone();
+    } else {
+      if (byPhone.isNotEmpty && byPhoneAndName.isEmpty) {
+        dropTakenPhone();
+      }
+
+      if (byPhoneAndName.length > 1) {
+        needsChoice('Several customers named "${c.name}" have mobile '
+            '${c.phone}.');
+      } else if (byPhoneAndName.length == 1) {
+        match = byPhoneAndName.single;
+      } else if (byName.length > 1) {
+        needsChoice('Several customers are named "${c.name}".');
+      } else if (byName.length == 1) {
+        final saved = byName.single.phone.trim();
+        if (phone.isNotEmpty && saved.isNotEmpty && saved != phone) {
+          // Never a silent second customer: the owner decides.
+          needsChoice('"${c.name}" is saved with mobile $saved, the '
+              'sheet has $phone.');
+        } else {
+          match = byName.single;
+        }
       }
     }
     if (plan.conflicts.isNotEmpty) return plan;
+
+    // Saved with the customer, so the next upload finds it again.
+    plan.linkToCreate = linkedId == null;
 
     String start;
 
@@ -1052,7 +1297,7 @@ class DeliveryLog {
       ].fold<String>(today, (a, b) => b.compareTo(a) < 0 ? b : a);
       plan.newCustomer = {
         'name': c.name.trim(),
-        'phone': c.phone,
+        'phone': phone,
         'address': c.address,
         'area': c.area,
         'productId': '',
@@ -1073,7 +1318,7 @@ class DeliveryLog {
         'address': match.address.trim(),
         'area': match.area.trim(),
       };
-      final sheet = {'phone': c.phone, 'address': c.address, 'area': c.area};
+      final sheet = {'phone': phone, 'address': c.address, 'area': c.area};
 
       for (final field in saved.keys) {
         final old = saved[field]!;
@@ -1081,6 +1326,9 @@ class DeliveryLog {
         if (now.isEmpty || now == old) continue;
         if (old.isEmpty && match.status == 'incomplete') {
           plan.fieldUpdates[field] = now;
+        } else if (old.isNotEmpty && field == 'phone') {
+          // The saved mobile stays; the sheet's is only reported.
+          plan.warnings.add('Saved mobile "$old" kept; sheet has "$now"');
         } else if (old.isNotEmpty) {
           plan.conflicts.add('Saved $field "$old" differs from sheet "$now"');
         }
@@ -1122,6 +1370,44 @@ class DeliveryLog {
       }
     }
 
+    // Blank / "." days: kept apart; saved only on the owner's choice.
+    for (final date in c.blankDates.difference(c.deliveriesMl.keys.toSet())) {
+      if (saved.containsKey(date)) continue; // recorded already
+      if (date.compareTo(start) < 0 || date.compareTo(today) > 0) continue;
+      if (plan.customerId != null &&
+          invoicedMonths
+              .contains('${plan.customerId}_${date.substring(0, 7)}')) {
+        continue;
+      }
+      plan.blankToCreate.add(date);
+    }
+
+    // Days the sheet gives as an explicit 0.
+    final noMilk = c.zeroDates.difference(c.deliveriesMl.keys.toSet()).toList()
+      ..sort();
+    for (final date in noMilk) {
+      final savedMl = saved[date];
+      if (savedMl != null) {
+        if (savedMl == 0) {
+          plan.skippedDeliveries++;
+        } else {
+          plan.conflicts.add(
+            '$date: saved ${savedMl / 1000} L, sheet 0 L',
+          );
+        }
+        continue;
+      }
+      // Before the first milk day or in the future: not a delivery day.
+      if (date.compareTo(start) < 0 || date.compareTo(today) > 0) continue;
+      if (plan.customerId != null &&
+          invoicedMonths
+              .contains('${plan.customerId}_${date.substring(0, 7)}')) {
+        billed.add(date.substring(0, 7));
+        continue;
+      }
+      plan.noMilkToCreate.add(date);
+    }
+
     for (final month in billed) {
       plan.conflicts.add('$month is already billed');
     }
@@ -1131,6 +1417,8 @@ class DeliveryLog {
       plan.newCustomer = null;
       plan.fieldUpdates.clear();
       plan.deliveriesToCreate.clear();
+      plan.noMilkToCreate.clear();
+      plan.blankToCreate.clear();
     }
 
     return plan;

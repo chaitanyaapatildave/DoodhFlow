@@ -141,4 +141,39 @@ void main() {
       );
     });
   });
+  group('imported, unpriced deliveries (Excel import)', () {
+    test('a month with imported days at rate 0 cannot be billed', () {
+      final deliveries = deliveredRange(2026, 3, 5, 31)
+        ..removeWhere((d) => d.date == '2026-03-10' || d.date == '2026-03-11')
+        ..add(delivery('2026-03-10', rate: 0, ml: 1500))
+        ..add(delivery('2026-03-11', rate: 0, ml: 500));
+
+      final reconciliation = DeliveryReconciliationService.reconcileRecords(
+        customer: customer(),
+        year: 2026,
+        month: 3,
+        deliveries: deliveries,
+        holidays: const [],
+        now: now,
+      );
+
+      expect(reconciliation.invalidDates, ['2026-03-10', '2026-03-11']);
+      expect(reconciliation.hasIssues, isTrue);
+      expect(reconciliation.isReconciled, isFalse);
+    });
+
+    test('once priced, the same days bill normally', () {
+      final deliveries = deliveredRange(2026, 3, 5, 31);
+      final reconciliation = DeliveryReconciliationService.reconcileRecords(
+        customer: customer(),
+        year: 2026,
+        month: 3,
+        deliveries: deliveries,
+        holidays: const [],
+        now: now,
+      );
+      expect(reconciliation.isReconciled, isTrue);
+      expect(issueCodes(deliveries), isEmpty);
+    });
+  });
 }

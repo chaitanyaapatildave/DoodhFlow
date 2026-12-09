@@ -94,6 +94,29 @@ class DeliveryService {
 
   // GET CUSTOMER MONTHLY DELIVERY HISTORY
 
+  /// The latest month (first day) with a delivery record of the
+  /// customer, or null when it has none.
+  Future<DateTime?> latestDeliveryMonth(String customerId) async {
+    final snapshot = await _deliveries
+        .where('customerId', isEqualTo: customerId)
+        .get(_serverOptions);
+    return latestMonthOf([
+      for (final doc in snapshot.docs) (doc.data()['date'] ?? '').toString(),
+    ]);
+  }
+
+  /// Pure helper of [latestDeliveryMonth] (unit-tested).
+  static DateTime? latestMonthOf(Iterable<String> dates) {
+    DateTime? latest;
+    for (final s in dates) {
+      final d = DateTime.tryParse(s);
+      if (d == null || formatDate(d) != s) continue;
+      final month = DateTime(d.year, d.month);
+      if (latest == null || month.isAfter(latest)) latest = month;
+    }
+    return latest;
+  }
+
   Future<List<DeliveryModel>> getMonthlyDeliveries({
     required String customerId,
     required int year,

@@ -97,6 +97,31 @@ void main() {
     }),
   ];
 
+  group('archived customers', () {
+    final cs = [
+      customer('live', 'Asha'),
+      customer('dup', 'Asha copy', status: 'archived'),
+    ];
+    final ds = [
+      delivery('live', '2026-11-01', 1000, 11000),
+      delivery('dup', '2026-11-01', 1000, 11000),
+    ];
+
+    test('their kept deliveries are left out of rows and totals', () {
+      final rows = ReportService.customerRows(
+        year: 2026, month: 11, customers: cs, deliveries: ds,
+        allInvoices: const [],
+      );
+      expect(rows.map((r) => r.customerId), ['live']);
+      final report = ReportService.build(
+        year: 2026, month: 11, customers: cs, deliveries: ds,
+        allInvoices: const [], payments: const [],
+      );
+      expect(ReportService.withoutArchived(cs, ds).length, 1);
+      expect(report, isNotNull);
+    });
+  });
+
   group('ReportService.customerRows', () {
     final rows = ReportService.customerRows(
       year: 2026,
