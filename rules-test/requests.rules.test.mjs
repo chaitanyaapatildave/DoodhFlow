@@ -23,7 +23,7 @@ const TODAY = istDay(0);
 const TOMORROW = istDay(1);
 
 let env;
-const as = (uid) => env.authenticatedContext(uid).firestore();
+const as = (uid) => env.authenticatedContext(uid, { email_verified: true }).firestore();
 const owner = () => as('owner-uid');
 const c1 = () => as('c1-uid');
 const c2 = () => as('c2-uid');

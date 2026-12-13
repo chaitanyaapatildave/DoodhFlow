@@ -93,6 +93,12 @@ class CatalogService {
         : 'Enter a 10-digit mobile number.';
   }
 
+  /// Milkman address: optional, at most 300 characters.
+  static String? validateAddress(String address) =>
+      address.trim().length > 300
+      ? 'Address can be at most 300 characters.'
+      : null;
+
   static String? validateRate(int? ratePaise) {
     if (ratePaise == null || ratePaise <= 0) return 'Enter a valid rate.';
     if (ratePaise > 100000) return 'Rate cannot exceed ₹1000.';
@@ -279,10 +285,15 @@ class CatalogService {
 
   /// Adds a milkman and the matching (not yet linked) user record, so a
   /// login can later be attached with demo-database/link-users.cjs.
-  Future<String> addMilkman({required String name, String phone = ''}) async {
+  Future<String> addMilkman({
+    required String name,
+    String phone = '',
+    String address = '',
+  }) async {
     final uid = _requireUid();
 
-    final error = validateName(name) ?? validatePhone(phone);
+    final error =
+        validateName(name) ?? validatePhone(phone) ?? validateAddress(address);
     if (error != null) throw StateError(error);
 
     final existing = await _milkmen.get(_serverOptions);
@@ -302,6 +313,7 @@ class CatalogService {
         'businessId': businessId,
         'name': name.trim(),
         'phone': phone.trim(),
+        if (address.trim().isNotEmpty) 'address': address.trim(),
         'status': 'active',
         'createdBy': uid,
         'createdAt': FieldValue.serverTimestamp(),
@@ -325,9 +337,31 @@ class CatalogService {
     required MilkmanModel milkman,
     String? name,
     String? phone,
+    String? address,
     bool? active,
+    bool remove = false,
   }) async {
     _requireUid();
+
+    if (address != null) {
+      final error = validateAddress(address);
+      if (error != null) throw StateError(error);
+    }
+
+    if (remove && milkman.activeCustomers > 0) {
+      throw StateError(
+        'Move this milkman\'s ${milkman.activeCustomers} customers '
+        'to someone else first.',
+      );
+    }
+
+    // Removing never deletes: the milkman is archived (kept with its
+    // delivery history, hidden from lists) and its login stops working.
+    final status = remove
+        ? 'archived'
+        : active == null
+        ? null
+        : (active ? 'active' : 'inactive');
 
     if (name != null) {
       final error = validateName(name);
@@ -355,15 +389,16 @@ class CatalogService {
       transaction.update(milkmanRef, {
         if (name != null) 'name': name.trim(),
         if (phone != null) 'phone': phone.trim(),
-        if (active != null) 'status': active ? 'active' : 'inactive',
+        if (address != null) 'address': address.trim(),
+        'status': ?status,
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
       // Keep the login record in step: an inactive milkman cannot sign in.
-      if (user.exists && (name != null || active != null)) {
+      if (user.exists && (name != null || status != null)) {
         transaction.update(userRef, {
           if (name != null) 'name': name.trim(),
-          if (active != null) 'status': active ? 'active' : 'inactive',
+          'status': ?status,
           'updatedAt': FieldValue.serverTimestamp(),
         });
       }

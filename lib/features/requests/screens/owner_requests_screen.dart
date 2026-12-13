@@ -9,7 +9,10 @@ import '../../../core/l10n/app_language.dart';
 
 /// Owner: pending customer requests to approve or decline.
 class OwnerRequestsScreen extends StatefulWidget {
-  const OwnerRequestsScreen({super.key});
+  /// False inside the combined Customer Requests page (it has the bar).
+  final bool showAppBar;
+
+  const OwnerRequestsScreen({super.key, this.showAppBar = true});
 
   @override
   State<OwnerRequestsScreen> createState() => _OwnerRequestsScreenState();
@@ -134,7 +137,9 @@ class _OwnerRequestsScreenState extends State<OwnerRequestsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(title: Text(tr('Customer Requests'))),
+      appBar: widget.showAppBar
+          ? AppBar(title: Text(tr('Customer Requests')))
+          : null,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null

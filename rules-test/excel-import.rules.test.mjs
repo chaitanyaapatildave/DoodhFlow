@@ -28,9 +28,9 @@ const PAST2 = istDay(-19);
 
 let env;
 
-const owner = () => env.authenticatedContext('owner-uid').firestore();
-const otherOwner = () => env.authenticatedContext('other-owner-uid').firestore();
-const mk1 = () => env.authenticatedContext('mk1-uid').firestore();
+const owner = () => env.authenticatedContext('owner-uid', { email_verified: true }).firestore();
+const otherOwner = () => env.authenticatedContext('other-owner-uid', { email_verified: true }).firestore();
+const mk1 = () => env.authenticatedContext('mk1-uid', { email_verified: true }).firestore();
 
 const incomplete = (extra = {}) => ({
   name: 'Ramesh',
@@ -710,7 +710,7 @@ describe('active customer without a mobile', () => {
     await assertFails(owner().doc(`${B}/members/cust-uid`).set({
       businessId: BID, userId: 'a3', role: 'customer', status: 'active',
     }));
-    const cust = env.authenticatedContext('cust-uid').firestore();
+    const cust = env.authenticatedContext('cust-uid', { email_verified: true }).firestore();
     await assertFails(cust.doc(`${B}/members/cust-uid`).set({
       businessId: BID, userId: 'a3', role: 'customer', status: 'active',
     }));

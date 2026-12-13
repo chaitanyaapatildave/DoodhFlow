@@ -9,10 +9,13 @@ import '../../billing/screens/monthly_billing_dashboard_screen.dart';
 import '../../management/screens/milkmen_screen.dart';
 import '../../management/screens/products_screen.dart';
 import '../../reports/screens/reports_screen.dart';
-import '../../requests/screens/owner_requests_screen.dart';
+import '../../requests/screens/owner_customer_requests_hub.dart';
 import '../../routes/screens/route_order_screen.dart';
 import '../../settings/screens/business_settings_screen.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/session/session_profile.dart';
+import '../../auth/screens/change_password_screen.dart';
+import '../../auth/services/auth_service.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
   final String userName;
@@ -159,17 +162,25 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
           ],
         ),
         actions: [
-          const LanguageButton(),
+          ProfileButton(
+            onChangePassword: _loggingOut
+                ? null
+                : () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ChangePasswordScreen(
+                          changePassword: AuthService().changePassword,
+                        ),
+                      ),
+                    ),
+            onLogout: _loggingOut ? null : logout,
+          ),
           IconButton(
             tooltip: tr('Refresh dashboard'),
             onPressed: _loading || _loggingOut ? null : loadDashboard,
             icon: const Icon(Icons.refresh_rounded),
           ),
-          IconButton(
-            tooltip: tr('Logout'),
-            onPressed: _loggingOut ? null : logout,
-            icon: const Icon(Icons.logout_rounded),
-          ),
+          const LanguageButton(),
         ],
       ),
 
@@ -305,10 +316,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
 
           const SizedBox(height: 10),
 
+          // Customer requests and new-customer approvals, on one page.
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => openAndRefresh(const OwnerRequestsScreen()),
+              key: const Key('openCustomerRequests'),
+              onPressed: () =>
+                  openAndRefresh(const OwnerCustomerRequestsHub()),
               icon: const Icon(Icons.inbox_outlined),
               label: Text(tr('Customer Requests')),
             ),

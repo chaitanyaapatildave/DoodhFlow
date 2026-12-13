@@ -5,7 +5,12 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../services/milkman_service.dart';
+import '../services/route_search.dart';
+import '../../registrations/screens/my_registrations_screen.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/session/session_profile.dart';
+import '../../auth/screens/change_password_screen.dart';
+import '../../auth/services/auth_service.dart';
 
 /// Today's delivery route for a signed-in milkman.
 class MilkmanHomeScreen extends StatefulWidget {
@@ -36,6 +41,10 @@ class _MilkmanHomeScreenState extends State<MilkmanHomeScreen> {
 
   StopStatus? _filter;
 
+  /// Customer search on the route (name, address, area or mobile).
+  final TextEditingController _search = TextEditingController();
+  String _query = '';
+
   StreamSubscription<RouteSummary>? _subscription;
 
   @override
@@ -47,6 +56,7 @@ class _MilkmanHomeScreenState extends State<MilkmanHomeScreen> {
   @override
   void dispose() {
     _subscription?.cancel();
+    _search.dispose();
     super.dispose();
   }
 
@@ -233,17 +243,37 @@ class _MilkmanHomeScreenState extends State<MilkmanHomeScreen> {
       appBar: AppBar(
         title: Text(tr('Today\'s Deliveries')),
         actions: [
-          const LanguageButton(),
+          ProfileButton(
+            onChangePassword: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChangePasswordScreen(
+                  changePassword: AuthService().changePassword,
+                ),
+              ),
+            ),
+            onLogout: confirmLogout,
+          ),
+          IconButton(
+            key: const Key('openAddCustomer'),
+            tooltip: tr('Add Customer'),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => MyRegistrationsScreen(
+                  milkmanId: widget.milkmanId,
+                  milkmanName: widget.userName,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.person_add_alt_1),
+          ),
           IconButton(
             tooltip: tr('Refresh'),
             onPressed: _loading ? null : loadRoute,
             icon: const Icon(Icons.refresh),
           ),
-          IconButton(
-            tooltip: tr('Logout'),
-            onPressed: confirmLogout,
-            icon: const Icon(Icons.logout),
-          ),
+          const LanguageButton(),
         ],
       ),
       body: SafeArea(
@@ -259,9 +289,10 @@ class _MilkmanHomeScreenState extends State<MilkmanHomeScreen> {
   Widget buildRoute() {
     final route = _route!;
 
-    final stops = _filter == null
-        ? route.stops
-        : route.stops.where((s) => s.status == _filter).toList();
+    final stops = route.stops
+        .where((s) => _filter == null || s.status == _filter)
+        .where((s) => RouteSearch.matches(s.customer, _query))
+        .toList();
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -301,6 +332,35 @@ class _MilkmanHomeScreenState extends State<MilkmanHomeScreen> {
 
         const SizedBox(height: 16),
 
+        TextField(
+          key: const Key('routeSearch'),
+          controller: _search,
+          onChanged: (v) => setState(() => _query = v),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: tr('Search customer by name, address or mobile'),
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _query.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: tr('Clear'),
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(() {
+                      _search.clear();
+                      _query = '';
+                    }),
+                  ),
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppTheme.border),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -319,12 +379,54 @@ class _MilkmanHomeScreenState extends State<MilkmanHomeScreen> {
 
         const SizedBox(height: 12),
 
-        if (route.stops.isEmpty)
+        if (route.stops.isEmpty && route.upcoming.isEmpty)
           emptyState(tr('No customers are assigned to you yet.'))
+        else if (route.stops.isEmpty)
+          emptyState(tr('Nothing to deliver today.'))
         else if (stops.isEmpty)
-          emptyState(tr('Nothing in this list.'))
+          emptyState(
+            _query.trim().isEmpty
+                ? tr('Nothing in this list.')
+                : tr('No customer matches "{query}".', {'query': _query.trim()}),
+          )
         else
           ...stops.map(buildStop),
+
+        // Approved customers whose delivery has not started yet.
+        if (route.upcoming.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            tr('Starting soon'),
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.navy,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final c in route.upcoming)
+            if (_query.trim().isEmpty ||
+                c.name.toLowerCase().contains(_query.trim().toLowerCase()))
+              Card(
+                key: ValueKey('upcoming-${c.id}'),
+                elevation: 0,
+                margin: const EdgeInsets.only(bottom: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppTheme.border),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.event_available_outlined,
+                    color: AppTheme.primary,
+                  ),
+                  title: Text(c.name),
+                  subtitle: Text(tr('Starts on {date}', {
+                    'date': c.deliveryStartDate,
+                  })),
+                ),
+              ),
+        ],
 
         const SizedBox(height: 24),
       ],

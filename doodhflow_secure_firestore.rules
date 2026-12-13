@@ -23,20 +23,33 @@ service cloud.firestore {
       ).data;
     }
 
-    // The signed-in user's own milkman / customer id.
-    function myId(businessId) {
-      return memberOf(businessId).userId;
+    // The signed-in user's own profile id for [role]: the main role/userId
+    // of its members/ entry, or an extra role it accepted (roles map).
+    // '' when the login does not hold that role.
+    function roleId(businessId, role) {
+      let member = memberOf(businessId);
+      return member.role == role
+        ? member.userId
+        : member.get('roles', {}).get(role, '');
+    }
+
+    // Every role signs in with email and password, and sees business data
+    // only once that email is verified.
+    function verifiedEmail() {
+      return request.auth.token.get('email_verified', false) == true;
     }
 
     function linkedUser(businessId, role) {
       let member = memberOf(businessId);
+      let id = roleId(businessId, role);
 
       let user = get(
-        /databases/$(database)/documents/businesses/$(businessId)/users/$(member.userId)
+        /databases/$(database)/documents/businesses/$(businessId)/users/$(id)
       ).data;
 
-      return member.businessId == businessId
-        && member.role == role
+      return verifiedEmail()
+        && id != ''
+        && member.businessId == businessId
         && member.status == "active"
         && user.businessId == businessId
         && user.authUid == request.auth.uid
@@ -66,14 +79,14 @@ service cloud.firestore {
     // Customer record belongs to the signed-in customer.
     function isSelfCustomer(businessId, customerId) {
       return isCustomer(businessId)
-        && customerId == myId(businessId);
+        && customerId == roleId(businessId, "customer");
     }
 
     function assignedCustomer(businessId, customerId) {
       return isMilkman(businessId)
         && get(
           /databases/$(database)/documents/businesses/$(businessId)/customers/$(customerId)
-        ).data.milkmanId == myId(businessId);
+        ).data.milkmanId == roleId(businessId, "milkman");
     }
 
     // ==========================================
@@ -348,11 +361,141 @@ service cloud.firestore {
           /databases/$(database)/documents/businesses/$(request.resource.data.businessId)
         );
 
+      // Owner giving a milkman a login: written in the same batch that
+      // makes this (new) login a milkman of the owner's dairy.
+      allow create: if signedIn()
+        && request.auth.uid != authUid
+        && request.resource.data.keys().hasOnly(['businessId'])
+        && request.resource.data.businessId is string
+        && isOwner(request.resource.data.businessId)
+        && newStaffLogin(request.resource.data.businessId, authUid);
+
       allow update, delete: if false;
+    }
+
+    // [authUid] becomes a milkman of [businessId] in this write, and was
+    // not a member of it before.
+    function newStaffLogin(businessId, authUid) {
+      let path = /databases/$(database)/documents/businesses/$(businessId)/members/$(authUid);
+      return !exists(path)
+        && getAfter(path).data.role in ['milkman', 'customer']
+        && getAfter(path).data.businessId == businessId;
+    }
+
+    // ==========================================
+    // ROLE INVITES (one login, several roles)
+    // The owner invites an existing login of the same dairy, by email, to
+    // an extra milkman or customer role. Only that person, signed in with
+    // that verified email, can accept; accepting adds the role to their
+    // own members/ entry, so no second account is ever created. Never the
+    // owner role. id: "{businessId}_{role}_{userId}" (one per profile).
+    // ==========================================
+
+    function validEmailText(e) {
+      return e is string
+        && e.size() <= 254
+        && e.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$');
+    }
+
+    function myEmail() {
+      return request.auth.token.get('email', '');
+    }
+
+    match /roleInvites/{inviteId} {
+
+      allow get: if signedIn()
+        && (resource.data.email == myEmail()
+          || isOwner(resource.data.businessId));
+
+      // The invitee's own pending invites (query by email).
+      allow list: if signedIn()
+        && verifiedEmail()
+        && resource.data.email == myEmail();
+
+      allow create: if signedIn()
+        && isOwner(request.resource.data.businessId)
+        && validNewInvite(request.resource.data);
+
+      // Owner changes the email or cancels / reopens, never once accepted.
+      allow update: if signedIn()
+        && isOwner(resource.data.businessId)
+        && resource.data.status != 'accepted'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['email', 'status', 'updatedAt'])
+        && request.resource.data.status in ['pending', 'cancelled']
+        && validEmailText(request.resource.data.email)
+        && request.resource.data.updatedAt == request.time;
+
+      // Invitee declines (e.g. an invite they cannot use); it then stops
+      // showing. Only the status changes; the owner can reopen it.
+      allow update: if signedIn()
+        && verifiedEmail()
+        && resource.data.status == 'pending'
+        && resource.data.email == myEmail()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'declinedAt'])
+        && request.resource.data.status == 'declined'
+        && request.resource.data.declinedAt == request.time;
+
+      // Invitee accepts: the role is added to their login in this write.
+      allow update: if signedIn()
+        && verifiedEmail()
+        && resource.data.status == 'pending'
+        && resource.data.email == myEmail()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'acceptedBy', 'acceptedAt'])
+        && request.resource.data.status == 'accepted'
+        && request.resource.data.acceptedBy == request.auth.uid
+        && request.resource.data.acceptedAt == request.time
+        && getAfter(
+          /databases/$(database)/documents/businesses/$(resource.data.businessId)/members/$(request.auth.uid)
+        ).data.roles[resource.data.role] == resource.data.userId;
+
+      allow delete: if false;
+
+      function validNewInvite(d) {
+        let fields = ['businessId', 'role', 'userId', 'name', 'email',
+          'status', 'createdBy', 'createdAt'];
+        let user = get(
+          /databases/$(database)/documents/businesses/$(d.businessId)/users/$(d.userId)
+        ).data;
+        return d.keys().hasAll(fields)
+          && d.keys().hasOnly(fields)
+          && d.role in ['milkman', 'customer']
+          && d.userId is string
+          && inviteId == d.businessId + '_' + d.role + '_' + d.userId
+          && user.role == d.role
+          && user.authLinked == false
+          && user.businessId == d.businessId
+          && d.name is string
+          && d.name.size() <= 100
+          && validEmailText(d.email)
+          && d.status == 'pending'
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time;
+      }
+    }
+
+    // The invite [inviteId] for this login is accepted in this write
+    // (it was pending, for this login's verified email).
+    function inviteAcceptedNow(inviteId) {
+      let path = /databases/$(database)/documents/roleInvites/$(inviteId);
+      return verifiedEmail()
+        && get(path).data.status == 'pending'
+        && get(path).data.email == myEmail()
+        && getAfter(path).data.status == 'accepted'
+        && getAfter(path).data.acceptedBy == request.auth.uid;
+    }
+
+    // Anonymous logins (no email) may never create a dairy.
+    function isAnonymous() {
+      return request.auth.token.get('firebase', {})
+        .get('sign_in_provider', '') == 'anonymous';
     }
 
     function newOwnerOf(businessId) {
       return signedIn()
+        && !isAnonymous()
         && !exists(/databases/$(database)/documents/userBusinesses/$(request.auth.uid))
         && getAfter(
           /databases/$(database)/documents/businesses/$(businessId)
@@ -414,6 +557,69 @@ service cloud.firestore {
           && request.resource.data.userId == authUid
           && request.resource.data.role == 'owner'
           && request.resource.data.status == 'active';
+
+        // Owner gives an unlinked milkman or customer a (new) email login.
+        // Never the owner role; the users/ record and the dairy index are
+        // linked in the same batch. Never edited or removed afterwards.
+        allow create: if isOwner(businessId)
+          && request.auth.uid != authUid
+          && request.resource.data.keys().hasAll(
+            ['businessId', 'userId', 'role', 'status'])
+          && request.resource.data.keys().hasOnly(
+            ['businessId', 'userId', 'role', 'status'])
+          && request.resource.data.businessId == businessId
+          && request.resource.data.role in ['milkman', 'customer']
+          && request.resource.data.status == 'active'
+          && request.resource.data.userId is string
+          && staffLinkedTo(request.resource.data.userId, authUid,
+            request.resource.data.role)
+          && getAfter(
+            /databases/$(database)/documents/userBusinesses/$(authUid)
+          ).data.businessId == businessId;
+
+        // Accepting a role invite: this login adds exactly the invited
+        // extra role (never its main role, never owner), with the invited
+        // profile, recording the invite. Only an active member can.
+        allow update: if signedIn()
+          && request.auth.uid == authUid
+          && resource.data.status == 'active'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['roles', 'lastInvite'])
+          && addsInvitedRole(request.resource.data.lastInvite);
+
+        function addsInvitedRole(inviteId) {
+          let invite = get(
+            /databases/$(database)/documents/roleInvites/$(inviteId)
+          ).data;
+          let before = resource.data.get('roles', {});
+          let after = request.resource.data.roles;
+          return inviteId is string
+            && invite.businessId == businessId
+            && invite.role in ['milkman', 'customer']
+            && invite.role != resource.data.role
+            && after is map
+            && after.diff(before).affectedKeys().hasOnly([invite.role])
+            && after[invite.role] == invite.userId
+            && inviteAcceptedNow(inviteId);
+        }
+
+        // users/{userId} was an unlinked [role] record (with its milkman
+        // or active customer profile) and is linked to [authUid] now.
+        function staffLinkedTo(userId, authUid, role) {
+          let path = /databases/$(database)/documents/businesses/$(businessId)/users/$(userId);
+          let before = get(path).data;
+          let after = getAfter(path).data;
+          return (role == 'milkman'
+              ? exists(
+                /databases/$(database)/documents/businesses/$(businessId)/milkmen/$(userId))
+              : get(
+                /databases/$(database)/documents/businesses/$(businessId)/customers/$(userId)
+              ).data.status == 'active')
+            && before.role == role
+            && before.authLinked == false
+            && after.authLinked == true
+            && after.authUid == authUid;
+        }
       }
 
       // ========================================
@@ -426,7 +632,7 @@ service cloud.firestore {
 
           || (
             isMilkman(businessId)
-            && userId == myId(businessId)
+            && userId == roleId(businessId, "milkman")
           )
 
           || (
@@ -496,15 +702,92 @@ service cloud.firestore {
               'updatedAt'
             ])
             && (!('name' in d) || d.name is string)
-            && d.status in ['active', 'inactive']
+            && d.status in ['active', 'inactive', 'archived']
             && d.updatedAt == request.time;
         }
 
         allow create: if isOwner(businessId)
           && validNewStaffUser();
 
+        // Owner links a milkman's or customer's record to the login made
+        // for them, once. The member entry for that login is created in
+        // the same write, with the same role.
+        function validStaffLink() {
+          let d = request.resource.data;
+          let member = getAfter(
+            /databases/$(database)/documents/businesses/$(businessId)/members/$(d.authUid)
+          ).data;
+
+          return resource.data.role in ['milkman', 'customer']
+            && resource.data.authLinked == false
+            && d.diff(resource.data).affectedKeys().hasOnly([
+              'authUid', 'authLinked', 'email', 'updatedAt'
+            ])
+            && d.authLinked == true
+            && d.authUid is string
+            && d.authUid != request.auth.uid
+            && d.email is string
+            && d.email.size() <= 254
+            && d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+            && !exists(
+              /databases/$(database)/documents/businesses/$(businessId)/members/$(d.authUid)
+            )
+            && member.userId == userId
+            && member.role == resource.data.role
+            && d.updatedAt == request.time;
+        }
+
         allow update: if isOwner(businessId)
-          && validStaffUserUpdate();
+          && (validStaffUserUpdate() || validStaffLink());
+
+        // Accepting a role invite links this unlinked record to the
+        // invitee's own login (same account, verified email).
+        allow update: if signedIn()
+          && resource.data.authLinked == false
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['authUid', 'authLinked', 'email', 'updatedAt'])
+          && request.resource.data.authUid == request.auth.uid
+          && request.resource.data.authLinked == true
+          && request.resource.data.email == myEmail()
+          && request.resource.data.updatedAt == request.time
+          && invitedHere(getAfter(
+            /databases/$(database)/documents/businesses/$(businessId)/members/$(request.auth.uid)
+          ).data.lastInvite);
+
+        function invitedHere(inviteId) {
+          let invite = get(
+            /databases/$(database)/documents/roleInvites/$(inviteId)
+          ).data;
+          return inviteId is string
+            && invite.businessId == businessId
+            && invite.userId == userId
+            && invite.role == resource.data.role
+            && inviteAcceptedNow(inviteId);
+        }
+
+        // Owner prepares an (unlinked) login record for an active
+        // customer, before their email login is created.
+        allow create: if isOwner(businessId)
+          && request.resource.data.keys().hasAll([
+            'businessId', 'isDemo', 'role', 'name', 'status',
+            'authLinked', 'createdAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'businessId', 'isDemo', 'role', 'name', 'status',
+            'authLinked', 'createdAt'
+          ])
+          && request.resource.data.businessId == businessId
+          && request.resource.data.isDemo == false
+          && request.resource.data.role == 'customer'
+          && request.resource.data.status == 'active'
+          && request.resource.data.authLinked == false
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.name == get(
+            /databases/$(database)/documents/businesses/$(businessId)/customers/$(userId)
+          ).data.name
+          && get(
+            /databases/$(database)/documents/businesses/$(businessId)/customers/$(userId)
+          ).data.status == 'active';
 
         allow delete: if false;
       }
@@ -519,7 +802,7 @@ service cloud.firestore {
 
           || (
             isMilkman(businessId)
-            && resource.data.milkmanId == myId(businessId)
+            && resource.data.milkmanId == roleId(businessId, "milkman")
           )
 
           || (
@@ -691,6 +974,132 @@ service cloud.firestore {
       }
 
       // ========================================
+      // 5b. CUSTOMER REGISTRATIONS
+      //     A milkman submits a new customer; the owner approves
+      //     (creating customers/reg_{id} in the same write), rejects
+      //     or asks for a correction. Pending requests are not
+      //     customers, so they are on no route, bill or list.
+      // ========================================
+
+      match /customerRegistrations/{regId} {
+
+        allow read: if isOwner(businessId)
+          || (
+            isMilkman(businessId)
+            && resource.data.milkmanId == roleId(businessId, "milkman")
+          );
+
+        function validRegistrationDetails(d) {
+          return validEmailText(d.get('email', ''))
+            && d.name is string
+            && d.name.trim().size() >= 2
+            && d.name.size() <= 100
+            && d.phone is string
+            && d.phone.matches('^[6-9][0-9]{9}$')
+            && d.address is string
+            && d.address.trim().size() > 0
+            && d.address.size() <= 500
+            && d.area is string
+            && d.area.size() <= 100
+            && d.productId is string
+            && d.productId.matches('^[A-Za-z0-9_-]+$')
+            && exists(
+              /databases/$(database)/documents/businesses/$(businessId)/products/$(d.productId)
+            )
+            && d.dailyQuantityMl is int
+            && d.dailyQuantityMl > 0
+            && d.dailyQuantityMl <= 100000
+            && d.schedule in ['morning', 'evening']
+            && d.deliveryStartDate is string
+            && d.deliveryStartDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && d.notes is string
+            && d.notes.size() <= 300;
+        }
+
+        function validNewRegistration() {
+          let d = request.resource.data;
+          let fields = [
+            'businessId', 'name', 'phone', 'address', 'area', 'productId',
+            'dailyQuantityMl', 'schedule', 'deliveryStartDate', 'notes',
+            'milkmanId', 'milkmanName', 'submittedBy', 'status',
+            'reviewNote', 'customerId', 'createdAt'
+          ];
+
+          return regId.matches('^[A-Za-z0-9_-]{1,60}$')
+            // The customer email (for the login invite on approval) is
+            // required on new requests.
+            && d.keys().hasAll(fields.concat(['email']))
+            && d.keys().hasOnly(fields.concat(['email']))
+            && validRegistrationDetails(d)
+            && d.businessId == businessId
+            // The referring milkman is the signed-in one.
+            && d.milkmanId == roleId(businessId, "milkman")
+            && d.milkmanName == get(
+              /databases/$(database)/documents/businesses/$(businessId)/milkmen/$(d.milkmanId)
+            ).data.name
+            && d.submittedBy == request.auth.uid
+            && d.status == 'pending'
+            && d.reviewNote == ''
+            && d.customerId == ''
+            && d.createdAt == request.time;
+        }
+
+        // Milkman fixes a request the owner sent back.
+        function validResubmission() {
+          let d = request.resource.data;
+          return resource.data.milkmanId == roleId(businessId, "milkman")
+            && resource.data.status == 'correction'
+            && d.status == 'pending'
+            && d.diff(resource.data).affectedKeys().hasOnly([
+              'name', 'phone', 'address', 'area', 'productId',
+              'dailyQuantityMl', 'schedule', 'deliveryStartDate', 'notes',
+              'email', 'status', 'updatedAt'
+            ])
+            && validRegistrationDetails(d)
+            && d.updatedAt == request.time;
+        }
+
+        function validDecline() {
+          let d = request.resource.data;
+          return d.status in ['rejected', 'correction']
+            && d.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'reviewNote', 'reviewedAt'])
+            && d.reviewNote is string
+            && d.reviewNote.trim().size() >= 2
+            && d.reviewNote.size() <= 300
+            && d.reviewedAt == request.time;
+        }
+
+        // Approval: the customer reg_{regId} is created in this write
+        // (checked by the customers rules) with the referring milkman.
+        // Only once: the request is no longer pending afterwards.
+        function validApproval() {
+          let d = request.resource.data;
+          let path = /databases/$(database)/documents/businesses/$(businessId)/customers/$('reg_' + regId);
+          return d.status == 'approved'
+            && d.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'customerId', 'reviewNote', 'reviewedAt'])
+            && d.customerId == 'reg_' + regId
+            && !exists(path)
+            && existsAfter(path)
+            && getAfter(path).data.milkmanId == resource.data.milkmanId
+            && d.reviewedAt == request.time;
+        }
+
+        allow create: if isMilkman(businessId)
+          && validNewRegistration();
+
+        allow update: if (isMilkman(businessId) && validResubmission())
+          || (
+            isOwner(businessId)
+            && resource.data.status == 'pending'
+            && (validDecline() || validApproval())
+          );
+
+        allow delete: if false;
+      }
+
+      // ========================================
       // 6. MILKMEN
       // ========================================
 
@@ -700,7 +1109,7 @@ service cloud.firestore {
 
           || (
             isMilkman(businessId)
-            && milkmanId == myId(businessId)
+            && milkmanId == roleId(businessId, "milkman")
           );
 
         function validStaffName(name) {
@@ -712,6 +1121,12 @@ service cloud.firestore {
         function validStaffPhone(phone) {
           return phone is string
             && (phone == '' || phone.matches('^[6-9][0-9]{9}$'));
+        }
+
+        // Optional; older milkmen have none.
+        function validStaffAddress(d) {
+          return !('address' in d)
+            || (d.address is string && d.address.size() <= 300);
         }
 
         function validNewMilkman() {
@@ -731,7 +1146,8 @@ service cloud.firestore {
           ];
 
           return d.keys().hasAll(fields)
-            && d.keys().hasOnly(fields)
+            && d.keys().hasOnly(fields.concat(['address']))
+            && validStaffAddress(d)
             && milkmanId.matches('^milkman_[0-9]{1,4}$')
             && d.businessId == businessId
             && validStaffName(d.name)
@@ -747,15 +1163,19 @@ service cloud.firestore {
         function validMilkmanUpdate() {
           let d = request.resource.data;
 
+          // 'archived' = removed by the owner: kept for history, hidden,
+          // and its login stops working (users/ status changes with it).
           return d.diff(resource.data).affectedKeys().hasOnly([
               'name',
               'phone',
+              'address',
               'status',
               'updatedAt'
             ])
             && validStaffName(d.name)
             && (!('phone' in d) || validStaffPhone(d.phone))
-            && d.status in ['active', 'inactive']
+            && validStaffAddress(d)
+            && d.status in ['active', 'inactive', 'archived']
             && d.updatedAt == request.time;
         }
 
@@ -782,7 +1202,7 @@ service cloud.firestore {
             isMilkman(businessId)
             && (
               resource == null
-              || resource.data.milkmanId == myId(businessId)
+              || resource.data.milkmanId == roleId(businessId, "milkman")
             )
           )
 
@@ -1056,7 +1476,7 @@ service cloud.firestore {
             // Milkman: only today, only their assigned customers.
             || (
               isMilkman(businessId)
-              && request.resource.data.milkmanId == myId(businessId)
+              && request.resource.data.milkmanId == roleId(businessId, "milkman")
               && request.resource.data.date == todayIST()
             )
           )
@@ -1069,7 +1489,7 @@ service cloud.firestore {
 
             || (
               isMilkman(businessId)
-              && resource.data.milkmanId == myId(businessId)
+              && resource.data.milkmanId == roleId(businessId, "milkman")
               && resource.data.date == todayIST()
             )
           )
@@ -1811,7 +2231,7 @@ service cloud.firestore {
         allow read: if isOwner(businessId)
           || (
             isCustomer(businessId)
-            && resource.data.customerId == myId(businessId)
+            && resource.data.customerId == roleId(businessId, "customer")
           );
 
         allow create: if isSelfCustomer(businessId, request.resource.data.customerId)
@@ -1891,7 +2311,7 @@ service cloud.firestore {
 
           || (
             isMilkman(businessId)
-            && resource.data.milkmanId == myId(businessId)
+            && resource.data.milkmanId == roleId(businessId, "milkman")
           );
 
         allow create, update: if isOwner(businessId)

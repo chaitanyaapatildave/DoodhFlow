@@ -5,6 +5,8 @@ import '../models/customer_model.dart';
 import '../services/customer_service.dart';
 import 'edit_customer_screen.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../auth/services/auth_rules.dart';
+import '../../management/services/milkman_login_service.dart';
 
 class CustomerListScreen extends StatefulWidget {
   const CustomerListScreen({super.key});
@@ -15,6 +17,82 @@ class CustomerListScreen extends StatefulWidget {
 
 class _CustomerListScreenState extends State<CustomerListScreen> {
   final CustomerService _service = CustomerService();
+  final MilkmanLoginService _logins = MilkmanLoginService();
+
+  /// Owner gives an active customer an email login (or, if the email
+  /// already has one, invites it). The customer sets their own password.
+  Future<void> _customerLogin(CustomerModel customer) async {
+    final controller = TextEditingController();
+    String? problem;
+    final email = await showDialog<String>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialog) => AlertDialog(
+          title: Text(tr('Customer login for {name}', {'name': customer.name})),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(tr('The customer will get an email with a link to verify '
+                  'it and set their own password. You will never see their '
+                  'password.')),
+              const SizedBox(height: 16),
+              TextField(
+                key: const Key('customerLoginEmail'),
+                controller: controller,
+                autofocus: true,
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(
+                  labelText: tr('Customer email'),
+                  errorText: problem,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(tr('Cancel')),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (!AuthRules.validEmail(controller.text)) {
+                  setDialog(() =>
+                      problem = tr('Please enter a valid email address.'));
+                  return;
+                }
+                Navigator.pop(context, controller.text.trim().toLowerCase());
+              },
+              child: Text(tr('Send login email')),
+            ),
+          ],
+        ),
+      ),
+    );
+    Future.delayed(const Duration(milliseconds: 500), controller.dispose);
+    if (email == null || !mounted) return;
+
+    String message;
+    try {
+      final result = await _logins.createLogin(
+        milkmanId: customer.id, email: email, role: 'customer',
+        name: customer.name,
+      );
+      message = result == LoginResult.invited
+          ? tr('{email} already has a DoodhFlow login. It was invited to '
+                'add this customer account.', {'email': email})
+          : tr('Login created. A setup email was sent to {email}.',
+                {'email': email});
+    } on StateError catch (e) {
+      message = tr(e.message);
+    } catch (e) {
+      debugPrint('Customer login error: $e');
+      message = tr('Unable to save. Please try again.');
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -520,6 +598,16 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                     ),
                   ),
 
+                  if (customer.isActive)
+                    IconButton(
+                      key: Key('customerLogin-${customer.id}'),
+                      tooltip: tr('Customer login'),
+                      icon: const Icon(
+                        Icons.alternate_email,
+                        color: AppTheme.primary,
+                      ),
+                      onPressed: () => _customerLogin(customer),
+                    ),
                   IconButton(
                     tooltip: tr('Edit Customer'),
                     icon: const Icon(

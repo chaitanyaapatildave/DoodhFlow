@@ -2,6 +2,8 @@ import '../../../core/business/current_business.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'auth_rules.dart';
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -29,7 +31,9 @@ class AuthService {
   /// Returns the signed-in user's profile with `userId`, `role`, `name`
   /// and `businessName`. For milkmen and customers `userId` is their
   /// milkmen/ or customers/ document id.
-  Future<Map<String, dynamic>?> getUserProfile() async {
+  /// Profile of the signed-in login for [role] (default: its main role).
+  /// The result's 'roles' lists every role this login holds in its dairy.
+  Future<Map<String, dynamic>?> getUserProfile({String? role}) async {
     final user = _auth.currentUser;
 
     if (user == null) return null;
@@ -38,17 +42,21 @@ class AuthService {
 
     final business = _db.collection('businesses').doc(businessId);
 
-    // 1. Preferred: members/{authUid} index written by link-users.cjs.
+    // 1. Preferred: members/{authUid} index (role, userId, extra roles).
     try {
       final member = await business
           .collection('members')
           .doc(user.uid)
           .get(_serverOptions);
 
-      final userId = member.data()?['userId']?.toString();
+      final roles = AuthRules.rolesOf(member.data());
+      final chosen = role ?? member.data()?['role']?.toString();
+      final userId = roles[chosen];
 
-      if (member.exists && userId != null && userId.isNotEmpty) {
-        return _profileFor(business, userId, user.uid);
+      if (member.exists && userId != null) {
+        final profile = await _profileFor(business, userId, user.uid);
+        if (profile == null || profile['role'] != chosen) return null;
+        return {...profile, 'roles': roles.keys.toList()};
       }
     } on FirebaseException catch (e) {
       // Older rules without the members index deny this read.
@@ -135,6 +143,12 @@ class AuthService {
     }
 
     CurrentBusiness.id = businessRef.id;
+
+    // The owner must verify the email before using the dairy. A failure
+    // here is not fatal: the verify screen has a Resend button.
+    try {
+      await credential.user!.sendEmailVerification();
+    } catch (_) {}
   }
 
   /// Validated documents for a new dairy. Pure; throws [StateError].
@@ -256,7 +270,102 @@ class AuthService {
     return null;
   }
 
-  Future<void> logout() async {
-    await _auth.signOut();
+  /// Signs out and clears this user's offline copy from the phone, so the
+  /// next person on a shared phone cannot see it. Throws
+  /// [PendingChangesException] (and stays signed in) while changes made
+  /// offline have not reached the server, unless [force] is set.
+  Future<void> logout({bool force = false}) {
+    return AuthRules.safeLogout(
+      force: force,
+      waitForWrites: _db.waitForPendingWrites,
+      signOut: _auth.signOut,
+      clearCache: () async {
+        await _db.terminate();
+        await _db.clearPersistence();
+      },
+    );
+  }
+
+  // ==========================================
+  // EMAIL VERIFICATION AND PASSWORDS
+  // ==========================================
+
+  bool get emailVerified => _auth.currentUser?.emailVerified ?? false;
+
+  String get email => _auth.currentUser?.email ?? '';
+
+  Future<void> sendPasswordReset(String email) {
+    return _auth.sendPasswordResetEmail(email: email.trim());
+  }
+
+  Future<void> sendEmailVerification() async {
+    await _auth.currentUser?.sendEmailVerification();
+  }
+
+  /// A login from the retired customer login codes (no email).
+  bool get isAnonymous => _auth.currentUser?.isAnonymous ?? false;
+
+  /// Gives an anonymous (code-login) customer an email and password.
+  /// The account keeps its id, so all its records stay linked; then the
+  /// verification email is sent. Throws [StateError] with English text.
+  Future<void> upgradeAnonymous({
+    required String email,
+    required String password,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null || !user.isAnonymous) {
+      throw StateError('Please sign in again.');
+    }
+    try {
+      await user.linkWithCredential(
+        EmailAuthProvider.credential(
+          email: email.trim().toLowerCase(),
+          password: password,
+        ),
+      );
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'email-already-in-use':
+        case 'credential-already-in-use':
+          throw StateError('This email already has a DoodhFlow login. '
+              'Use another email, or ask your dairy for help.');
+        case 'invalid-email':
+          throw StateError('Please enter a valid email address.');
+        case 'weak-password':
+          throw StateError(
+              'Use at least 8 characters, with a letter and a number.');
+        case 'network-request-failed':
+          throw StateError('Check your internet connection.');
+      }
+      rethrow;
+    }
+    await _auth.currentUser?.sendEmailVerification();
+  }
+
+  /// Fetches the latest login state; true once the email is verified.
+  Future<bool> reloadEmailVerified() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    await user.reload();
+    final verified = _auth.currentUser?.emailVerified ?? false;
+    // The security rules read email_verified from the login token, so
+    // fetch a fresh one as soon as the email is verified.
+    if (verified) await _auth.currentUser?.getIdToken(true);
+    return verified;
+  }
+
+  /// Checks [current] with Firebase, then sets [next].
+  Future<void> changePassword(String current, String next) async {
+    final user = _auth.currentUser;
+    final address = user?.email;
+
+    if (user == null || address == null) {
+      throw FirebaseAuthException(code: 'requires-recent-login');
+    }
+
+    await user.reauthenticateWithCredential(
+      EmailAuthProvider.credential(email: address, password: current),
+    );
+    await user.updatePassword(next);
   }
 }

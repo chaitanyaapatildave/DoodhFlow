@@ -23,8 +23,8 @@ const TODAY = `${CURRENT}-${String(ist.getUTCDate()).padStart(2, '0')}`;
 
 let env;
 
-const owner = () => env.authenticatedContext('owner-uid').firestore();
-const milkman = () => env.authenticatedContext('milkman-uid').firestore();
+const owner = () => env.authenticatedContext('owner-uid', { email_verified: true }).firestore();
+const milkman = () => env.authenticatedContext('milkman-uid', { email_verified: true }).firestore();
 
 function invoiceData(period = PAST, overrides = {}) {
   return {

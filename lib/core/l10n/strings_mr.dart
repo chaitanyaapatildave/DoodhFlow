@@ -978,4 +978,370 @@ const Map<String, String> stringsMr = {
       'Firebase मध्ये ईमेल नोंदणी बंद आहे. Firebase Authentication मध्ये Email/Password सुरू करा.',
   'Sign-up is not enabled on the server yet. Publish the latest Firestore rules, then try again.':
       'सर्व्हरवर नोंदणी अजून सुरू नाही. नवीन Firestore नियम प्रकाशित करा आणि पुन्हा प्रयत्न करा.',
+  // Account: verification, passwords, logout.
+  'Unable to send the email. Please try again.':
+      'ईमेल पाठवता आला नाही. पुन्हा प्रयत्न करा.',
+  'Forgot password':
+      'पासवर्ड विसरलात',
+  'Forgot password?':
+      'पासवर्ड विसरलात?',
+  'Enter the email you sign in with. We will send you a link to set a new password.':
+      'तुम्ही लॉगिन करता तो ईमेल टाका. नवीन पासवर्ड ठेवण्यासाठी आम्ही तुम्हाला लिंक पाठवू.',
+  'Email':
+      'ईमेल',
+  'If an account exists for {email}, we have sent a link to reset the password. Check your inbox and spam folder.':
+      '{email} साठी खाते असल्यास, पासवर्ड बदलण्याची लिंक पाठवली आहे. इनबॉक्स आणि स्पॅम फोल्डर तपासा.',
+  'Send reset link':
+      'रीसेट लिंक पाठवा',
+  'Verification email sent.':
+      'पडताळणी ईमेल पाठवला.',
+  'Your email is not verified yet. Open the link in the email, then try again.':
+      'तुमचा ईमेल अजून पडताळलेला नाही. ईमेलमधील लिंक उघडा आणि पुन्हा प्रयत्न करा.',
+  'Verify your email':
+      'तुमचा ईमेल पडताळा',
+  'We sent a verification link to {email}. Open it to activate your account, then tap "I have verified".':
+      '{email} वर पडताळणी लिंक पाठवली आहे. खाते सुरू करण्यासाठी ती उघडा, मग "मी पडताळले" दाबा.',
+  'I have verified':
+      'मी पडताळले',
+  'Resend verification email':
+      'पडताळणी ईमेल पुन्हा पाठवा',
+  'Enter your current password.':
+      'तुमचा सध्याचा पासवर्ड टाका.',
+  'Use at least 8 characters, with a letter and a number.':
+      'किमान 8 अक्षरे वापरा, त्यात एक अक्षर आणि एक अंक असावा.',
+  'The new passwords do not match.':
+      'नवीन पासवर्ड जुळत नाहीत.',
+  'Choose a password different from the current one.':
+      'सध्याच्या पासवर्डपेक्षा वेगळा पासवर्ड निवडा.',
+  'Password changed.':
+      'पासवर्ड बदलला.',
+  'Your current password is incorrect.':
+      'तुमचा सध्याचा पासवर्ड चुकीचा आहे.',
+  'For your security, log out and sign in again, then retry.':
+      'सुरक्षेसाठी लॉगआउट करून पुन्हा लॉगिन करा, मग पुन्हा प्रयत्न करा.',
+  'Unable to change the password. Please try again.':
+      'पासवर्ड बदलता आला नाही. पुन्हा प्रयत्न करा.',
+  'Change password':
+      'पासवर्ड बदला',
+  'Current password':
+      'सध्याचा पासवर्ड',
+  'New password':
+      'नवीन पासवर्ड',
+  'Confirm new password':
+      'नवीन पासवर्डची खात्री करा',
+  'Changes not synced yet':
+      'बदल अजून सिंक झाले नाहीत',
+  'Some changes made on this phone (such as deliveries) have not reached the server. Connect to the internet and wait a moment before logging out. If you log out now, these changes will be lost.':
+      'या फोनवर केलेले काही बदल (उदा. डिलिव्हरी) अजून सर्व्हरवर पोहोचले नाहीत. लॉगआउट करण्यापूर्वी इंटरनेट सुरू करा आणि थोडा वेळ थांबा. आता लॉगआउट केल्यास हे बदल हरवतील.',
+  'Stay logged in':
+      'लॉगिन राहू द्या',
+  'Log out and lose changes':
+      'लॉगआउट करा, बदल हरवतील',
+  // Milkman logins.
+  '{name} added. Use Create login to give them a login.':
+      '{name} जोडले. त्यांना लॉगिन देण्यासाठी "लॉगिन तयार करा" वापरा.',
+  'Create login for {name}':
+      '{name} साठी लॉगिन तयार करा',
+  'The milkman will get an email with a link to set their own password. You will never see their password.':
+      'दूधवाल्याला स्वतःचा पासवर्ड ठेवण्यासाठी लिंकसह ईमेल येईल. त्यांचा पासवर्ड तुम्हाला कधीही दिसणार नाही.',
+  'Milkman email':
+      'दूधवाल्याचा ईमेल',
+  'Create login':
+      'लॉगिन तयार करा',
+  'Login created. A setup email was sent to {email}.':
+      'लॉगिन तयार झाले. {email} वर सेटअप ईमेल पाठवला.',
+  'Setup email sent again to {email}.':
+      '{email} वर सेटअप ईमेल पुन्हा पाठवला.',
+  'Login: {email}':
+      'लॉगिन: {email}',
+  'linked':
+      'जोडलेले',
+  'No login':
+      'लॉगिन नाही',
+  'Resend setup email':
+      'सेटअप ईमेल पुन्हा पाठवा',
+  'This milkman already has a login.':
+      'या दूधवाल्याचे आधीच लॉगिन आहे.',
+  'This email already has a DoodhFlow login. Use another email for this milkman.':
+      'या ईमेलचे आधीच DoodhFlow लॉगिन आहे. या दूधवाल्यासाठी दुसरा ईमेल वापरा.',
+  // Milkman form, customer approvals, route search, profile.
+  'Full name':
+      'पूर्ण नाव',
+  'Mobile number':
+      'मोबाईल नंबर',
+  'Enter a 10-digit mobile number.':
+      '10 अंकी मोबाईल नंबर टाका.',
+  'Email (login ID)':
+      'ईमेल (लॉगिन आयडी)',
+  'A link to verify and set a password is sent here.':
+      'पडताळणी आणि पासवर्ड सेट करण्याची लिंक येथे पाठवली जाते.',
+  'Enter the complete address.':
+      'पूर्ण पत्ता टाका.',
+  '{name} added. A link to verify the email and set a password was sent to {email}.':
+      '{name} जोडले. ईमेल पडताळणी आणि पासवर्ड सेट करण्याची लिंक {email} वर पाठवली.',
+  '{name} added, but the login was not created: {reason} Use Create login to try again.':
+      '{name} जोडले, पण लॉगिन तयार झाले नाही: {reason} पुन्हा प्रयत्नासाठी लॉगिन तयार करा वापरा.',
+  'Saved.':
+      'जतन केले.',
+  'Deactivate {name}?':
+      '{name} निष्क्रिय करायचे?',
+  '{name} reactivated.':
+      '{name} पुन्हा सक्रिय केले.',
+  '{name} deactivated.':
+      '{name} निष्क्रिय केले.',
+  'Delete {name}?':
+      '{name} हटवायचे?',
+  '{name} is removed from your staff and can no longer sign in. Past deliveries and bills are kept.':
+      '{name} तुमच्या कर्मचाऱ्यांतून काढले जातील आणि लॉगिन करू शकणार नाहीत. जुन्या डिलिव्हरी आणि बिले राहतील.',
+  'Delete':
+      'हटवा',
+  '{name} deleted.':
+      '{name} हटवले.',
+  '{total} milkmen  -  {active} active':
+      '{total} दूधवाले  -  {active} सक्रिय',
+  'Mobile':
+      'मोबाईल',
+  'Login':
+      'लॉगिन',
+  'Created':
+      'तयार',
+  'Status':
+      'स्थिती',
+  'Active':
+      'सक्रिय',
+  'Inactive':
+      'निष्क्रिय',
+  'Unable to load customer approvals.':
+      'ग्राहक मंजुरी लोड करता आल्या नाहीत.',
+  'This request was already reviewed, or the latest Firestore rules are not deployed.':
+      'ही विनंती आधीच तपासली आहे, किंवा नवीन Firestore नियम लागू नाहीत.',
+  'Unable to load milk types. Please try again.':
+      'दुधाचे प्रकार लोड झाले नाहीत. पुन्हा प्रयत्न करा.',
+  'Review and approve':
+      'तपासा आणि मंजूर करा',
+  'Approve customer':
+      'ग्राहक मंजूर करा',
+  '{name} approved and added to your customers.':
+      '{name} मंजूर करून तुमच्या ग्राहकांत जोडले.',
+  'Request correction':
+      'दुरुस्ती मागा',
+  'Reject':
+      'नाकारा',
+  'What should the milkman fix?':
+      'दूधवाल्याने काय दुरुस्त करावे?',
+  'Reason for rejecting':
+      'नाकारण्याचे कारण',
+  'Send back':
+      'परत पाठवा',
+  'Sent back to {name} for correction.':
+      'दुरुस्तीसाठी {name} कडे परत पाठवले.',
+  'Request rejected.':
+      'विनंती नाकारली.',
+  'Customer Approvals':
+      'ग्राहक मंजुरी',
+  'Pending ({count})':
+      'प्रलंबित ({count})',
+  'No customer requests waiting.':
+      'कोणतीही ग्राहक विनंती प्रलंबित नाही.',
+  '{litres} L daily, {time}, from {date}':
+      'रोज {litres} लि, {time}, {date} पासून',
+  'Evening':
+      'संध्याकाळ',
+  'Morning':
+      'सकाळ',
+  'Referred by {name}':
+      '{name} यांनी सुचवले',
+  'Submitted {date}':
+      '{date} ला पाठवले',
+  'Pending Sync':
+      'सिंक बाकी',
+  'Unable to load your requests.':
+      'तुमच्या विनंत्या लोड झाल्या नाहीत.',
+  'Fix and resubmit':
+      'दुरुस्त करून पुन्हा पाठवा',
+  'Submit for Owner Approval':
+      'मालकाच्या मंजुरीसाठी पाठवा',
+  'Sent to the owner for approval.':
+      'मंजुरीसाठी मालकाकडे पाठवले.',
+  'Saved on this phone. It will be sent when you are online.':
+      'या फोनवर जतन केले. ऑनलाइन आल्यावर पाठवले जाईल.',
+  'Unable to send. Please try again.':
+      'पाठवता आले नाही. पुन्हा प्रयत्न करा.',
+  'My customer requests':
+      'माझ्या ग्राहक विनंत्या',
+  'New customers start delivery only after the owner approves them.':
+      'मालकाने मंजूर केल्यानंतरच नवीन ग्राहकांची डिलिव्हरी सुरू होते.',
+  'You have not added any customers yet.':
+      'तुम्ही अजून कोणताही ग्राहक जोडलेला नाही.',
+  'Owner: {note}':
+      'मालक: {note}',
+  'Referred by':
+      'सुचवणारे',
+  'Customer full name':
+      'ग्राहकाचे पूर्ण नाव',
+  'Complete address':
+      'पूर्ण पत्ता',
+  'Area (optional)':
+      'परिसर (ऐच्छिक)',
+  'Milk type':
+      'दुधाचा प्रकार',
+  'Daily quantity (litres)':
+      'रोजचे प्रमाण (लिटर)',
+  'Delivery time':
+      'डिलिव्हरीची वेळ',
+  'Delivery start date':
+      'डिलिव्हरी सुरू होण्याची तारीख',
+  'Change':
+      'बदला',
+  'Confirmed rate (Rs per litre)':
+      'निश्चित दर (रु प्रति लिटर)',
+  'Notes (optional)':
+      'टीप (ऐच्छिक)',
+  'Profile':
+      'प्रोफाइल',
+  'Dairy':
+      'डेअरी',
+  'Search customer by name, address or mobile':
+      'नाव, पत्ता किंवा मोबाईलने ग्राहक शोधा',
+  'Clear':
+      'साफ करा',
+  'No customer matches "{query}".':
+      '"{query}" शी जुळणारा ग्राहक नाही.',
+  'Enter the customer\'s full name.':
+      'ग्राहकाचे पूर्ण नाव टाका.',
+  'Enter a valid 10-digit mobile number.':
+      'योग्य 10 अंकी मोबाईल नंबर टाका.',
+  'Area can be at most 100 characters.':
+      'परिसर जास्तीत जास्त 100 अक्षरांचा असू शकतो.',
+  'Choose the milk type.':
+      'दुधाचा प्रकार निवडा.',
+  'Enter the daily milk quantity.':
+      'रोजचे दुधाचे प्रमाण टाका.',
+  'Choose morning or evening delivery.':
+      'सकाळ किंवा संध्याकाळ डिलिव्हरी निवडा.',
+  'Choose the delivery start date.':
+      'डिलिव्हरी सुरू होण्याची तारीख निवडा.',
+  'Notes can be at most 300 characters.':
+      'टीप जास्तीत जास्त 300 अक्षरांची असू शकते.',
+  'Pending Approval':
+      'मंजुरी प्रलंबित',
+  'Rejected':
+      'नाकारले',
+  'Correction Required':
+      'दुरुस्ती आवश्यक',
+  'Confirm the milk rate.':
+      'दुधाचा दर निश्चित करा.',
+  'This request was already reviewed.':
+      'ही विनंती आधीच तपासली आहे.',
+  'Enter a reason.':
+      'कारण टाका.',
+  'Please sign in again.':
+      'कृपया पुन्हा लॉगिन करा.',
+  'Address can be at most 300 characters.':
+      'पत्ता जास्तीत जास्त 300 अक्षरांचा असू शकतो.',
+  'Unable to load delivery staff.':
+      'डिलिव्हरी कर्मचारी लोड झाले नाहीत.',
+  // Customer login codes.
+  'Customer login':
+      'ग्राहक लॉगिन',
+  'Continue':
+      'पुढे जा',
+  'Copy':
+      'कॉपी करा',
+  'Switch role':
+      'भूमिका बदला',
+  'Choose workspace':
+      'कार्यक्षेत्र निवडा',
+  'Available workspaces':
+      'उपलब्ध कार्यक्षेत्रे',
+  'Milkman Dashboard':
+      'दूधवाला डॅशबोर्ड',
+  'Customer Dashboard':
+      'ग्राहक डॅशबोर्ड',
+  'New workspace invitation':
+      'नवीन कार्यक्षेत्राचे आमंत्रण',
+  '{dairy} invited you to also use {role} as {name}, with this same login.':
+      '{dairy} ने तुम्हाला याच लॉगिनने {name} म्हणून {role} वापरण्यासाठी आमंत्रित केले आहे.',
+  'Not now':
+      'आत्ता नाही',
+  'Accept':
+      'स्वीकारा',
+  'Invitation accepted. Use Switch role in your profile to open it.':
+      'आमंत्रण स्वीकारले. ते उघडण्यासाठी प्रोफाइलमधील भूमिका बदला वापरा.',
+  'Set your email and password':
+      'तुमचा ईमेल आणि पासवर्ड सेट करा',
+  'DoodhFlow now uses email and password for everyone. Choose them once; your account, deliveries and bills stay the same.':
+      'DoodhFlow आता सर्वांसाठी ईमेल आणि पासवर्ड वापरते. ते एकदाच निवडा; तुमचे खाते, डिलिव्हरी आणि बिले तशीच राहतील.',
+  'Confirm password':
+      'पासवर्डची पुष्टी करा',
+  'The passwords do not match.':
+      'पासवर्ड जुळत नाहीत.',
+  'Save and verify email':
+      'जतन करा आणि ईमेल पडताळा',
+  'Customer login for {name}':
+      '{name} साठी ग्राहक लॉगिन',
+  'The customer will get an email with a link to verify it and set their own password. You will never see their password.':
+      'ग्राहकाला ईमेल पडताळण्याची आणि स्वतःचा पासवर्ड सेट करण्याची लिंक मिळेल. तुम्हाला त्यांचा पासवर्ड कधीच दिसणार नाही.',
+  'Customer email':
+      'ग्राहकाचा ईमेल',
+  'Send login email':
+      'लॉगिन ईमेल पाठवा',
+  '{email} already has a DoodhFlow login. It was invited to add this customer account.':
+      '{email} चे आधीच DoodhFlow लॉगिन आहे. त्याला हे ग्राहक खाते जोडण्यासाठी आमंत्रित केले आहे.',
+  '{email} already has a DoodhFlow login. {name} was invited: after logging in with that email they accept, and use one login for both.':
+      '{email} चे आधीच DoodhFlow लॉगिन आहे. {name} यांना आमंत्रित केले: त्या ईमेलने लॉगिन केल्यावर ते स्वीकारतील आणि दोन्हीसाठी एकच लॉगिन वापरतील.',
+  '{name} approved. {email} already has a DoodhFlow login, so it was invited to add this customer account.':
+      '{name} मंजूर. {email} चे आधीच DoodhFlow लॉगिन आहे, म्हणून त्याला हे ग्राहक खाते जोडण्यासाठी आमंत्रित केले.',
+  '{name} approved. A link to verify the email and set a password was sent to {email}.':
+      '{name} मंजूर. ईमेल पडताळण्याची आणि पासवर्ड सेट करण्याची लिंक {email} वर पाठवली.',
+  '{name} approved, but the login email was not sent. Use Customer login on the customer list to try again.':
+      '{name} मंजूर, पण लॉगिन ईमेल पाठवला गेला नाही. पुन्हा प्रयत्न करण्यासाठी ग्राहक यादीतील ग्राहक लॉगिन वापरा.',
+  'This customer already has a login.':
+      'या ग्राहकाचे आधीच लॉगिन आहे.',
+  'Please log in again.':
+      'कृपया पुन्हा लॉगिन करा.',
+  'Customer email (for login)':
+      'ग्राहकाचा ईमेल (लॉगिनसाठी)',
+  'Enter the customer\'s email address.':
+      'ग्राहकाचा ईमेल पत्ता टाका.',
+  'Unlock DoodhFlow':
+      'DoodhFlow अनलॉक करा',
+  'This phone has no fingerprint, face or screen lock set up.':
+      'या फोनवर फिंगरप्रिंट, चेहरा किंवा स्क्रीन लॉक सेट केलेले नाही.',
+  'Quick unlock is on for this phone.':
+      'या फोनसाठी क्विक अनलॉक सुरू आहे.',
+  'Quick unlock':
+      'क्विक अनलॉक',
+  'Open DoodhFlow next time with your fingerprint, face or phone screen lock instead of typing your password? You can turn it off in your profile.':
+      'पुढच्या वेळी पासवर्ड टाइप करण्याऐवजी फिंगरप्रिंट, चेहरा किंवा फोन स्क्रीन लॉकने DoodhFlow उघडायचे? तुम्ही ते प्रोफाइलमध्ये बंद करू शकता.',
+  'Turn on':
+      'सुरू करा',
+  'DoodhFlow is locked':
+      'DoodhFlow लॉक आहे',
+  'Use your fingerprint, face or phone screen lock.':
+      'तुमचा फिंगरप्रिंट, चेहरा किंवा फोन स्क्रीन लॉक वापरा.',
+  'Unlock':
+      'अनलॉक करा',
+  'Log out and use email':
+      'लॉगआउट करा आणि ईमेल वापरा',
+  'Fingerprint, face or phone screen lock':
+      'फिंगरप्रिंट, चेहरा किंवा फोन स्क्रीन लॉक',
+  'Requests':
+      'विनंत्या',
+  'New customer approvals':
+      'नवीन ग्राहक मंजुरी',
+  '{dairy} invited you to {role} as {name}, but this login already has that role. Decline it, and ask the owner to use another email for {name}.':
+      '{dairy} ने तुम्हाला {name} म्हणून {role} साठी आमंत्रित केले, पण या लॉगिनकडे ती भूमिका आधीच आहे. ते नाकारा आणि मालकाला {name} साठी दुसरा ईमेल वापरण्यास सांगा.',
+  'Invitation declined.':
+      'आमंत्रण नाकारले.',
+  'This email is already the login of another customer.':
+      'हा ईमेल आधीच दुसऱ्या ग्राहकाचे लॉगिन आहे.',
+  'This email is already the login of another milkman.':
+      'हा ईमेल आधीच दुसऱ्या दूधवाल्याचे लॉगिन आहे.',
+  'Starting soon':
+      'लवकरच सुरू',
+  'Starts on {date}':
+      '{date} पासून सुरू',
+  'Nothing to deliver today.':
+      'आज देण्यासाठी काहीही नाही.',
 };

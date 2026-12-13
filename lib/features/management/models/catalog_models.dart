@@ -49,11 +49,17 @@ class MilkmanModel {
     required this.id,
     required this.name,
     required this.phone,
+    this.address = '',
     required this.status,
     this.activeCustomers = 0,
   });
 
-  bool get isActive => status != 'inactive';
+  final String address;
+
+  /// Removed by the owner: kept for history, hidden from lists.
+  bool get isArchived => status == 'archived';
+
+  bool get isActive => status != 'inactive' && !isArchived;
 
   factory MilkmanModel.fromMap(
     String id,
@@ -64,6 +70,7 @@ class MilkmanModel {
       id: id,
       name: data['name']?.toString() ?? id,
       phone: data['phone']?.toString() ?? '',
+      address: data['address']?.toString() ?? '',
       status: data['status']?.toString() ?? 'active',
       activeCustomers: activeCustomers,
     );

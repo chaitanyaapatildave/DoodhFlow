@@ -19,6 +19,7 @@
     }
   },
   "firestore": {
-    "rules": "doodhflow_secure_firestore.rules"
+    "rules": "doodhflow_secure_firestore.rules",
+    "indexes": "firestore.indexes.json"
   }
 }

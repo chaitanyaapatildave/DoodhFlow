@@ -744,6 +744,19 @@ class DeliveryLog {
       final keys = rows[i].map((c) => _key(_text(c))).toList();
       final nameCol = keys.indexWhere(_nameKeys.contains);
       if (nameCol < 0) continue;
+      // Labels under (or in) a row of dates belong to a dates-across log
+      // ("DATE | 1-Nov | ... " then "Name | ... | Address | Phone No"), not
+      // to a one-row-per-customer list: reading it as a list would drop
+      // every day's milk.
+      bool datesRow(List<dynamic> r) =>
+          r.where((v) => dateOf(v) != null).length >= 3;
+      var above = i - 1;
+      while (above >= 0 && blank(rows[above])) {
+        above--;
+      }
+      if (datesRow(rows[i]) || (above >= 0 && datesRow(rows[above]))) {
+        continue;
+      }
       final phoneCol = keys.indexWhere(_phoneKeys.contains);
       final addressCol = keys.indexWhere(_addressKeys.contains);
       final areaCol = keys.indexWhere(_areaKeys.contains);
