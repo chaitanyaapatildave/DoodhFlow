@@ -1,3 +1,5 @@
+import '../../auth/screens/change_password_screen.dart';
+import '../../auth/services/auth_service.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
@@ -13,6 +15,7 @@ import '../../notifications/screens/notifications_screen.dart';
 import '../../notifications/services/notification_service.dart';
 import '../../requests/screens/customer_requests_screen.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/session/session_profile.dart';
 
 /// Read-only home for a signed-in customer: this month so far, bills,
 /// and payments the owner has recorded.
@@ -172,7 +175,17 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       appBar: AppBar(
         title: Text(tr('My Milk Account')),
         actions: [
-          const LanguageButton(),
+          ProfileButton(
+            onChangePassword: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChangePasswordScreen(
+                  changePassword: AuthService().changePassword,
+                ),
+              ),
+            ),
+            onLogout: confirmLogout,
+          ),
           IconButton(
             tooltip: tr('Messages'),
             onPressed: () async {
@@ -207,11 +220,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             onPressed: _loading ? null : load,
             icon: const Icon(Icons.refresh),
           ),
-          IconButton(
-            tooltip: tr('Logout'),
-            onPressed: confirmLogout,
-            icon: const Icon(Icons.logout),
-          ),
+          const LanguageButton(),
         ],
       ),
       body: SafeArea(

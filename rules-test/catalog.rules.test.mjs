@@ -22,8 +22,8 @@ const TODAY_ID = TODAY.replaceAll('-', '');
 
 let env;
 
-const owner = () => env.authenticatedContext('owner-uid').firestore();
-const mk1 = () => env.authenticatedContext('mk1-uid').firestore();
+const owner = () => env.authenticatedContext('owner-uid', { email_verified: true }).firestore();
+const mk1 = () => env.authenticatedContext('mk1-uid', { email_verified: true }).firestore();
 
 const product = (overrides = {}) => ({
   businessId: 'demo_business_001',

@@ -16,7 +16,7 @@ const B = 'businesses/demo_business_001';
 const ts = () => firebase.firestore.FieldValue.serverTimestamp();
 
 let env;
-const as = (uid) => env.authenticatedContext(uid).firestore();
+const as = (uid) => env.authenticatedContext(uid, { email_verified: true }).firestore();
 const owner = () => as('owner-uid');
 const c1 = () => as('c1-uid');
 const mk = () => as('mk1-uid');

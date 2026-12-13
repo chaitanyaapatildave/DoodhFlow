@@ -23,7 +23,7 @@ const YESTERDAY = `${yest.getUTCFullYear()}-${pad(yest.getUTCMonth() + 1)}-${pad
 
 let env;
 
-const as = (uid) => env.authenticatedContext(uid).firestore();
+const as = (uid) => env.authenticatedContext(uid, { email_verified: true }).firestore();
 const owner = () => as('owner-uid');
 const mk1 = () => as('mk1-uid');
 const c1 = () => as('c1-uid');

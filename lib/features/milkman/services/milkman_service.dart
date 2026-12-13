@@ -46,7 +46,15 @@ class RouteSummary {
   /// True when the data came from the phone's cache (no connection).
   final bool fromCache;
 
-  const RouteSummary(this.stops, {this.fromCache = false});
+  /// Active customers whose delivery starts after today (e.g. just
+  /// approved), earliest first. Shown only; nothing to deliver yet.
+  final List<CustomerModel> upcoming;
+
+  const RouteSummary(
+    this.stops, {
+    this.fromCache = false,
+    this.upcoming = const [],
+  });
 
   int count(StopStatus status) => stops.where((s) => s.status == status).length;
 
@@ -110,14 +118,16 @@ class MilkmanService {
     };
 
     final stops = <RouteStop>[];
+    final upcoming = <CustomerModel>[];
 
     for (final customer in customers) {
       if (!customer.isActive) continue;
 
       final start = DateTime.tryParse(customer.deliveryStartDate);
 
-      if (start == null ||
-          DateTime(start.year, start.month, start.day).isAfter(day)) {
+      if (start == null) continue;
+      if (DateTime(start.year, start.month, start.day).isAfter(day)) {
+        upcoming.add(customer);
         continue;
       }
 
@@ -154,9 +164,14 @@ class MilkmanService {
     );
     final byId = {for (final s in stops) s.customer.id: s};
 
+    upcoming.sort(
+      (a, b) => a.deliveryStartDate.compareTo(b.deliveryStartDate),
+    );
+
     return RouteSummary(
       [for (final c in ordered) byId[c.id]!],
       fromCache: fromCache,
+      upcoming: upcoming,
     );
   }
 

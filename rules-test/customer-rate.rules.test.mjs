@@ -25,7 +25,7 @@ const TOMORROW = istDay(1);
 
 let env;
 
-const owner = () => env.authenticatedContext('owner-uid').firestore();
+const owner = () => env.authenticatedContext('owner-uid', { email_verified: true }).firestore();
 
 const CUSTOMER = {
   name: 'Rahul Patil',

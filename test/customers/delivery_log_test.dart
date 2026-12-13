@@ -393,6 +393,32 @@ void main() {
       expect(log.notes.join(' '), contains('Rows 10, 11'));
     });
 
+    // Regression: with a "Phone No" column added to the "Name" label row,
+    // that row was read as a one-row-per-customer list, so all 73
+    // customers came in with 0 days and 0 L.
+    test('dates across the top with Address and Phone No labels', () {
+      final log = DeliveryLog.read([
+        ['DATE', 46327, 46328, 46329, null, null],
+        ['Name', null, null, null, 'Address', 'Phone No'],
+        ['m.dere', 0, 0, 0, 'Kolhapur', 6000000001],
+        ['Baramatikr', 1, 1, 2, 'Kolhapur', 6000000002],
+        ['anil sir', 0.5, 0.5, 0, 'Kolhapur', '6000000003'],
+      ])!;
+
+      expect(log.customers.map((c) => c.name),
+          ['m.dere', 'Baramatikr', 'anil sir']);
+      expect(log.customers.map((c) => c.phone),
+          ['6000000001', '6000000002', '6000000003']);
+      expect(log.customers[1].deliveriesMl, {
+        '2026-11-01': 1000,
+        '2026-11-02': 1000,
+        '2026-11-03': 2000,
+      });
+      expect(log.customers[2].deliveriesMl,
+          {'2026-11-01': 500, '2026-11-02': 500});
+      expect(log.totalMl, 4000 + 1000);
+    });
+
     test('a title row above the names is not a customer', () {
       final log = DeliveryLog.readWorkbook({
         'Sheet1': [

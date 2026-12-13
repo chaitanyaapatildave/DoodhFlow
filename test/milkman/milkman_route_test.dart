@@ -78,6 +78,26 @@ void main() {
       expect(route.stops.map((s) => s.customer.id), ['c1']);
     });
 
+    // Phone bug: an approved customer starting tomorrow (the form's
+    // default) was invisible to the milkman. They are listed as upcoming,
+    // never as a stop to deliver today.
+    test('customers starting later are listed as upcoming, by date', () {
+      final route = MilkmanService.buildRoute(
+        customers: [
+          cust('c1'),
+          cust('c3', start: '2026-03-20'),
+          cust('c5', start: '2026-03-16'),
+          cust('c2', status: 'inactive', start: '2026-03-16'),
+        ],
+        deliveries: const [],
+        holidaysByCustomer: const {},
+        today: today,
+      );
+
+      expect(route.stops.map((s) => s.customer.id), ['c1']);
+      expect(route.upcoming.map((c) => c.id), ['c5', 'c3']);
+    });
+
     test('ignores deliveries from other days', () {
       final route = MilkmanService.buildRoute(
         customers: [cust('c1')],
